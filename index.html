@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Dojo: Curso de Segurança Aprofundado (20 Módulos)</title>
+    <link rel="icon" type="image/x-icon" href="https://img.icons8.com/color/48/000000/cyber-security.png">
+    <style>
+        :root {
+            --color-primary: #00ff41; /* Verde Cyber */
+            --color-secondary: #00b33c;
+            --color-text-main: #f0f0f0;
+            --color-text-light: #aaa;
+            --color-bg-dark: #1a1a1a;
+            --color-bg-med: #2c2c2c;
+            --color-bg-light: #444;
+            --color-block-success: #008000; /* Verde escuro */
+            --color-block-fail: #cc0000; /* Vermelho escuro */
+            --color-block-locked: #4d4d4d;
+            --color-block-active: #007bff;
+            --color-info-box: #2a2a44; /* Azul escuro */
+            --color-warning-box: #443c2a; /* Amarelo escuro */
+        }
+
+        body {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background-color: var(--color-bg-dark);
+            color: var(--color-text-main);
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-size: 16px;
+        }
+
+        /* NAVIGATION & SIDEBAR */
+        #sidebar {
+            width: 300px;
+            background-color: var(--color-bg-med);
+            padding: 20px 10px;
+            box-shadow: 4px 0 15px rgba(0, 255, 65, 0.1);
+            position: fixed;
+            height: 100%;
+            overflow-y: auto;
+            border-right: 1px solid #00ff4133;
+        }
+
+        #sidebar h2 {
+            color: var(--color-primary);
+            text-transform: uppercase;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 5px rgba(0, 255, 65, 0.5);
+        }
+
+        #sidebar h3 {
+            color: var(--color-text-light);
+            font-size: 0.8em;
+            margin: 20px 0 10px 0;
+            border-bottom: 1px solid var(--color-bg-light);
+            padding-bottom: 5px;
+        }
+
+        .module-button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: none;
+            border-left: 5px solid transparent;
+            text-align: left;
+            background-color: var(--color-bg-light);
+            color: var(--color-text-main);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            font-size: 1em;
+            white-space: normal; 
+            line-height: 1.3;
+        }
+
+        .module-button:hover:not(.locked) {
+            background-color: #555;
+            border-left-color: var(--color-secondary);
+        }
+
+        .module-button.active {
+            background-color: var(--color-primary);
+            color: var(--color-bg-dark);
+            font-weight: bold;
+        }
+
+        .module-button.completed {
+            background-color: var(--color-block-success);
+            border-left-color: #00cc00;
+        }
+        
+        .module-button.locked {
+            background-color: var(--color-block-locked);
+            color: #ccc;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* MAIN CONTENT AREA */
+        #content {
+            margin-left: 300px; 
+            padding: 40px;
+            flex-grow: 1;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* LESSON DETAIL VIEW */
+        #lesson-view .lesson-content, #quiz-view .quiz-card {
+            background-color: var(--color-bg-med);
+            padding: 25px;
+            border-radius: 8px;
+            border: 1px solid var(--color-primary);
+            margin-top: 20px;
+        }
+
+        #content h1 {
+            color: var(--color-primary);
+            border-bottom: 3px solid var(--color-secondary);
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            font-size: 1.8em;
+        }
+        
+        #content h2 {
+            color: var(--color-secondary);
+            margin-top: 30px;
+            border-left: 4px solid var(--color-primary);
+            padding-left: 10px;
+        }
+
+        #content h3 {
+            color: var(--color-text-main);
+            margin-top: 25px;
+            border-bottom: 1px dashed var(--color-text-light);
+            padding-bottom: 5px;
+        }
+
+        p, ul, ol {
+            line-height: 1.7;
+            margin-bottom: 15px;
+        }
+
+        .tool-box {
+            background-color: var(--color-info-box);
+            color: var(--color-primary);
+            border-left: 3px solid var(--color-primary);
+            padding: 10px 15px;
+            margin: 15px 0;
+            font-style: italic;
+            border-radius: 4px;
+        }
+        
+        .warning-box {
+            background-color: var(--color-warning-box);
+            color: #ffd700;
+            border-left: 3px solid #ffd700;
+            padding: 10px 15px;
+            margin: 15px 0;
+            font-weight: bold;
+            border-radius: 4px;
+        }
+
+        hr {
+            border: 0;
+            height: 1px;
+            background-image: linear-gradient(to right, rgba(0, 255, 65, 0), rgba(0, 255, 65, 0.75), rgba(0, 255, 65, 0));
+            margin: 40px 0;
+        }
+
+        /* QUIZ STYLES */
+        .quiz-card {
+            border-color: var(--color-block-active) !important;
+            min-height: 350px;
+        }
+        
+        .quiz-question {
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: var(--color-primary);
+        }
+
+        .quiz-option {
+            display: block;
+            margin-bottom: 8px;
+            cursor: pointer;
+            padding: 8px;
+            background-color: #383838;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        
+        .quiz-option:hover {
+            background-color: #4f4f4f;
+        }
+        
+        input[type="radio"] {
+            margin-right: 10px;
+        }
+        
+        #quiz-feedback, #quiz-result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+        }
+        
+        .feedback-correct {
+            background-color: #003300;
+            color: #00cc00;
+            border: 1px solid #00cc00;
+        }
+        
+        .feedback-incorrect {
+            background-color: #330000;
+            color: #ff3333;
+            border: 1px solid #ff3333;
+        }
+        
+        .result-pass {
+            background-color: var(--color-block-success);
+            color: var(--color-bg-dark);
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+        
+        .result-fail {
+            background-color: var(--color-block-fail);
+            color: var(--color-text-main);
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        /* BUTTONS */
+        .main-button {
+            background-color: var(--color-primary);
+            color: var(--color-bg-dark);
+            padding: 12px 20px;
+            margin-top: 20px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: background-color 0.3s;
+            border-radius: 4px;
+        }
+
+        .main-button:hover {
+            background-color: var(--color-secondary);
+        }
+        
+        .main-button:disabled {
+            background-color: var(--color-block-locked);
+            color: #999;
+            cursor: not-allowed;
+        }
+        
+        #quiz-actions button {
+            margin-right: 10px;
+        }
+        
+        /* CERTIFICATE STYLES */
+        #certificate-container {
+            padding: 50px;
+            margin: 40px auto;
+            border: 5px solid var(--color-primary);
+            background-color: #0e0e0e;
+            box-shadow: 0 0 20px var(--color-primary), inset 0 0 10px var(--color-primary);
+            text-align: center;
+            width: 800px;
+            max-width: 100%;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        #certificate-container h2 {
+            color: #fff;
+            font-size: 2.5em;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            margin-bottom: 5px;
+            border: none;
+        }
+
+        #certificate-container h1 {
+            font-size: 3.5em;
+            color: var(--color-secondary);
+            text-shadow: 0 0 8px var(--color-secondary);
+            margin: 10px 0 20px 0;
+            border-bottom: none;
+            text-transform: none;
+        }
+        
+        #certificate-container p {
+            font-size: 1.2em;
+            line-height: 1.5;
+            color: var(--color-text-main);
+            margin-bottom: 30px;
+        }
+
+        #certificate-signature {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid var(--color-text-light);
+            display: flex;
+            justify-content: space-around;
+            font-size: 0.9em;
+        }
+        
+        #certificate-signature div {
+            flex-basis: 40%;
+            text-align: center;
+        }
+        
+        #certificate-code {
+            margin-top: 20px;
+            font-size: 0.8em;
+            color: var(--color-text-light);
+        }
+
+        .centered-info {
+            text-align: center;
+            padding: 50px;
+            border: 1px dashed var(--color-text-light);
+            margin-top: 40px;
+            background-color: #222;
+        }
+        
+        .centered-info h2 {
+            color: var(--color-primary);
+        }
+        
+        /* Estilos específicos para o sidebar expandido */
+        #sidebar h3.block-title {
+            color: #ffcc00; /* Amarelo para destacar blocos */
+            font-size: 1em;
+            margin-top: 25px;
+            border-bottom: 2px solid var(--color-primary);
+            padding-bottom: 5px;
+        }
+        
+        .module-block {
+            padding-bottom: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="sidebar">
+        <h2>Cyber Dojo: Curso Aprofundado</h2>
+        
+        <h3 class="block-title">-- Módulos Fundamentais (1-7) --</h3>
+        <div id="module-list-1" class="module-block"></div>
+        
+        <h3 class="block-title">-- Módulos Ofensivos e Práticos (8-14) --</h3>
+        <div id="module-list-2" class="module-block"></div>
+        
+        <h3 class="block-title">-- Módulos Defensivos e Governança (15-21) --</h3>
+        <div id="module-list-3" class="module-block"></div>
+    </div>
+
+    <div id="content">
+        
+        <div id="page-course-home" class="page active">
+            <h1>🎓 Visão Geral do Curso de Segurança</h1>
+            <p>Bem-vinda ao Cyber Dojo. Este é um curso **EXTENSO** de 20 Módulos, cobrindo Fundamentos, Táticas Ofensivas e Defesa Corporativa Avançada.</p>
+            <div class="tool-box">
+                **Regra de Avanço:** Para liberar o próximo módulo, você deve ser aprovada no quiz anterior, alcançando uma pontuação mínima de **70% de acerto** (7/10 questões). O certificado final exige a conclusão dos 20 módulos.
+            </div>
+            <p>Selecione o **Módulo 1** na barra lateral para iniciar o seu estudo ou continue de onde parou no **Módulo 8** (Hacking Ético).</p>
+        </div>
+
+        <div id="lesson-view" class="page">
+            <h1 id="lesson-title-main"></h1>
+            <div id="lesson-detail-view">
+                </div>
+            <button id="go-to-quiz-button" class="main-button">Avançar para o Quiz de Avaliação >> (10 Perguntas - Mínimo: 70%)</button>
+        </div>
+        
+        <div id="quiz-view" class="page">
+            <h1 id="quiz-title-main"></h1>
+            <p>Responda as **10 questões** abaixo para testar seu conhecimento. Você precisa de 70% de acerto (7 questões) para liberar o próximo módulo.</p>
+            
+            <div id="quiz-card-container">
+                <div id="quiz-card" class="quiz-card">
+                    <div id="question-container">
+                        </div>
+                </div>
+            </div>
+
+            <div id="quiz-result" style="display:none;"></div>
+            
+            <div id="quiz-actions">
+                <button id="submit-quiz-button" class="main-button">Finalizar Quiz e Verificar Pontuação</button>
+                <button id="next-module-button" class="main-button" style="display:none;">Avançar para o Próximo Módulo 🚀</button>
+                <button id="review-lesson-button" class="main-button" style="display:none; background-color: var(--color-block-fail);">Revisar Módulo e Tentar Novamente</button>
+            </div>
+        </div>
+        
+        <div id="certificate-view" class="page">
+            <h1>📜 Certificado de Conclusão</h1>
+            <div id="certificate-content">
+                </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- ESTADO GLOBAL E DADOS ---
+        const PASS_SCORE_PERCENTAGE = 70;
+        let state = {
+            currentModuleId: null,
+            // Simulação do nome da aluna para o certificado
+            studentName: "Nossa Aluna", 
+            completedModules: JSON.parse(localStorage.getItem('completedModules')) || [],
+        };
+        
+        const courseData = {
+            modules: [
+                { id: 1, title: "Fundamentos de Segurança", slug: "fundamentos", lesson: "", quiz: [] },
+                { id: 2, title: "Ameaças e Vulnerabilidades", slug: "ameacas", lesson: "", quiz: [] },
+                { id: 3, title: "Criptografia e PKI", slug: "criptografia", lesson: "", quiz: [] },
+                { id: 4, title: "Segurança de Rede e Infraestrutura", slug: "redes", lesson: "", quiz: [] },
+                { id: 5, title: "Identidade e Controle de Acesso", slug: "iam", lesson: "", quiz: [] },
+                { id: 6, title: "Segurança em Cloud e Endpoints", slug: "cloud_endpoints", lesson: "", quiz: [] },
+                { id: 7, title: "Governança, Risco e Operações (GRC)", slug: "grc", lesson: "", quiz: [] },
+                // NOVOS MÓDULOS DE AULA (8 ao 20)
+                { id: 8, title: "Hacking Ético e Metodologia", slug: "hacking_metodologia", lesson: "", quiz: [] },
+                { id: 9, title: "Scanning e Enumeração Ativa", slug: "scanning_enum", lesson: "", quiz: [] },
+                { id: 10, title: "Vulnerabilidade Web Avançada (SSRF/XXE)", slug: "web_avancada", lesson: "", quiz: [] },
+                { id: 11, title: "Exploração de APIs (OWASP API Top 10)", slug: "api_security", lesson: "", quiz: [] },
+                { id: 12, title: "Segurança de Contêineres (Docker/K8s)", slug: "container_security", lesson: "", quiz: [] },
+                { id: 13, title: "Análise de Malware (Reverse Engineering)", slug: "malware_analysis", lesson: "", quiz: [] },
+                { id: 14, title: "Threat Hunting e Inteligência (TI)", slug: "threat_hunting", lesson: "", quiz: [] },
+                { id: 15, title: "Forensics Digital e Cadeia de Custódia", slug: "forensics", lesson: "", quiz: [] },
+                { id: 16, title: "Segurança de Email (SPF, DKIM, DMARC)", slug: "email_security", lesson: "", quiz: [] },
+                { id: 17, title: "Segurança em Ambientes OT/ICS", slug: "ot_ics", lesson: "", quiz: [] },
+                { id: 18, title: "DevSecOps e Segurança na Pipeline", slug: "devsecops", lesson: "", quiz: [] },
+                { id: 19, title: "Engenharia Social Aplicada e Mitigação", slug: "engenharia_social", lesson: "", quiz: [] },
+                { id: 20, title: "Carreira e Certificações em Segurança", slug: "carreira_certificacoes", lesson: "", quiz: [] },
+                // MÓDULO FINAL
+                { id: 21, title: "Certificado de Conclusão", slug: "certificate", lesson: "Gerar Certificado", quiz: [] },
+            ],
+            
+            // --- CONTEÚDO APROFUNDADO DAS AULAS ---
+            lessons: {
+                // Módulos 1-7 (Mantidos como antes)
+                fundamentos: `
+                    <h2>A Tríade CIA e o Conceito de Risco (Análise aprofundada)</h2>
+                    <p>A segurança da informação baseia-se na **Tríade CIA**: Confidencialidade, Integridade e Disponibilidade. Uma violação em qualquer um destes pilares constitui um incidente de segurança.</p>
+                    <ul>
+                        <li><strong>Confidencialidade (C):</strong> É a garantia de que a informação não estará disponível ou revelada a indivíduos, entidades ou processos não autorizados. Ferramenta principal: **Criptografia** (ex: AES, TLS).</li>
+                        <li><strong>Integridade (I):</strong> Assegurar a exatidão e a completude da informação e dos métodos de processamento. Ferramenta principal: **Hashing** (ex: SHA-256) e Assinaturas Digitais.</li>
+                        <li><strong>Disponibilidade (A):</strong> Assegurar que os usuários autorizados tenham acesso à informação e ativos associados quando necessário. Ferramentas principais: **Redundância** (Failover, Clustering) e **Backups**.</li>
+                    </ul>
+                    <div class="warning-box"><strong>Modelo DAD:</strong> No contexto de um ataque, a CIA é frequentemente vista pelo lado do adversário: **Disclosure** (revelação de dados), **Alteration** (modificação de dados), e **Destruction/Denial** (negação de serviço/destruição de dados).</div>
+                    <hr>
+                    <h2>Zero Trust (Confiança Zero) e Micro-Segmentação</h2>
+                    <h3>Princípios da Confiança Zero</h3>
+                    <p>O modelo **Zero Trust** (ZTA) é uma arquitetura de segurança que exige verificação estrita para cada pessoa e dispositivo que tenta acessar recursos em uma rede privada, independentemente de onde a pessoa ou o dispositivo estejam localizados. O perímetro tradicional (firewall) é considerado obsoleto.</p>
+                    <ol>
+                        <li>**Nunca Confie, Sempre Verifique:** Toda requisição de acesso é autenticada e autorizada.</li>
+                        <li>**Acesso com Mínimo Privilégio:** Usuários e dispositivos só acessam o que é estritamente necessário (Just-in-Time Access).</li>
+                        <li>**Assuma Violação:** Assuma que a rede já está comprometida e isole os recursos.</li>
+                    </ol>
+                    <h3>Micro-Segmentação</h3>
+                    <p>É uma técnica fundamental no ZTA que divide a rede em segmentos pequenos e isolados, cada um com seus próprios controles de segurança. Isso limita o movimento lateral (Lateral Movement) de um atacante caso um segmento seja comprometido.</p>
+                    <hr>
+                    <h2>Controles de Segurança (Tipos e Aplicações)</h2>
+                    <p>Os controles são as medidas implementadas para reduzir o risco:</p>
+                    <ul>
+                        <li><strong>Preventivo:</strong> Evita que um incidente ocorra (Ex: Firewall, Criptografia, Treinamento).</li>
+                        <li><strong>Detectivo:</strong> Identifica um evento à medida que ele ocorre (Ex: IDS, Câmeras, Auditoria de Logs).</li>
+                        <li><strong>Corretivo:</strong> Reduz o impacto após o incidente (Ex: Patches, Backups, Planos de Resposta a Incidentes).</li>
+                        <li><strong>Dissuasivo:</strong> Dissuade ou desencoraja o atacante (Ex: Avisos de Login, Leis).</li>
+                    </ul>
+                    <div class="tool-box">**Controle Físico vs. Técnico:** O controle de acesso a um servidor pode ser Físico (porta trancada) e Técnico (autenticação MFA). Eles trabalham em conjunto.</div>
+                `,
+                ameacas: `
+                    <h2>Malware em Detalhe: Ciclo de Vida e Propagação</h2>
+                    <p>O ciclo de vida do malware inclui as fases de entrega (Delivery), instalação (Installation), e execução do objetivo (Payload).</p>
+                    <ul>
+                        <li><strong>Worm (Verme):</strong> Sua característica definidora é a auto-replicação e propagação sem a necessidade de hospedeiro ou interação do usuário, explorando ativamente vulnerabilidades de rede (ex: WannaCry explorou EternalBlue).</li>
+                        <li><strong>Ransomware:</strong>
+                            <ul>
+                                <li>**Locker:** Bloqueia o acesso ao sistema operacional (telas de bloqueio).</li>
+                                <li>**Crypto:** Criptografa arquivos do usuário (mais comum e mais devastador).</li>
+                                <li><strong>Dupla Extorsão:</strong> Além de criptografar, o atacante rouba os dados (exfiltração) e ameaça publicá-los, forçando o pagamento.</li>
+                            </ul>
+                        </li>
+                        <li><strong>Spyware/Keyloggers:</strong> Coleta silenciosa de dados (credenciais, histórico) e envio para um servidor C2 (Command and Control).</li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>Ataques de Rede e Autenticação</h2>
+                    <h3>Man-in-the-Middle (MITM)</h3>
+                    <p>Ocorre quando um atacante intercepta secretamente e retransmite mensagens entre duas partes que acreditam estar se comunicando diretamente. Em redes Wi-Fi públicas, o MITM é comum. **Defesa:** Sempre usar conexões **TLS/HTTPS** de ponta a ponta.</p>
+
+                    <h3>Ataques de Força Bruta e Dicionário</h3>
+                    <ul>
+                        <li><strong>Força Bruta:</strong> Tentativa sistemática de todas as combinações possíveis de senha.</li>
+                        <li><strong>Ataque de Dicionário:</strong> Usa uma lista pré-compilada de senhas comuns, palavras ou frases vazadas.</li>
+                        <li>**Mitigação:** **MFA**, Bloqueio de conta após N tentativas, Limitação da taxa de requisições (Rate Limiting) e uso de **Salt** no armazenamento de senhas.</li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>Vulnerabilidades de Aplicações e API</h2>
+                    <ul>
+                        <li><strong>Cross-Site Scripting (XSS):</strong> Injeção de código (geralmente JavaScript) que será executado no navegador da vítima. Tipos: **Stored (Persistente)**, **Reflected (Não-Persistente)** e **DOM-based**.</li>
+                        <li><strong>Cross-Site Request Forgery (CSRF):</strong> Força um usuário autenticado a enviar uma requisição indesejada para uma aplicação web em que ele está logado. **Mitigação:** Tokens **Anti-CSRF**.</li>
+                        <li><strong>Insecure Direct Object Reference (IDOR):</strong> Uma falha de autorização em que o usuário pode acessar recursos modificando o ID de um objeto (Ex: URL de `user?id=123` para `user?id=456`). **Mitigação:** Verificar a autorização para *cada* ID referenciado.</li>
+                    </ul>
+                `,
+                criptografia: `
+                    <h2>Criptografia Simétrica e Assimétrica (Deep Dive)</h2>
+                    <p>A escolha entre os tipos depende do requisito de velocidade vs. troca de chaves:</p>
+                    
+                    <h3>Criptografia Simétrica (Ex: AES)</h3>
+                    <p>Usa a mesma chave para cifrar e decifrar. O **AES (Advanced Encryption Standard)** é o padrão atual (substituiu o DES/3DES) e é usado amplamente para criptografia de dados em repouso (HDD, bancos de dados).</p>
+                    
+                    <h3>Criptografia Assimétrica (Ex: RSA, ECC)</h3>
+                    <p>Usa um par de chaves (Pública e Privada).
+                        <ul>
+                            <li>**Chave Pública:** Usada para cifrar uma mensagem que só pode ser lida pelo detentor da chave privada, ou para verificar uma assinatura.</li>
+                            <li>**Chave Privada:** Usada para decifrar a mensagem ou para criar uma assinatura digital.</li>
+                        </ul>
+                    </p>
+                    <div class="tool-box">**Perfect Forward Secrecy (PFS):** É uma propriedade de protocolos (como TLS moderno) que garante que, se a chave privada de longo prazo for comprometida, as chaves de sessão antigas não poderão ser decifradas. Usa algoritmos como Diffie-Hellman.</div>
+
+                    <hr>
+
+                    <h2>Hashing, Salt e Key Derivation Functions (KDFs)</h2>
+                    <p>O hashing é uma função unidirecional que garante a **Integridade** (impossível reverter o hash para o dado original). Funções como SHA-256 e SHA-3 (Keccak) são usadas.</p>
+                    <ul>
+                        <li>**Salt:** Valor aleatório único adicionado à senha **antes** de ser hashed. O Salt deve ser armazenado junto com o hash. **Propósito:** Prevenir ataques de **Rainbow Tables**.</li>
+                        <li>**KDF (Key Derivation Function):** Funções projetadas para serem propositalmente **lentas** para hashing de senhas. Exemplos: **Bcrypt** e **Argon2**. Essa lentidão torna os ataques de Força Bruta computacionalmente proibitivos.</li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>Infraestrutura de Chave Pública (PKI) e Revogação</h2>
+                    <p>A PKI é o ecossistema que suporta a criptografia assimétrica. O **Certificado X.509** é o documento que vincula uma chave pública a uma identidade (pessoa, servidor).</p>
+                    <ul>
+                        <li>**Assinatura Digital:** É a criptografia do hash de um documento usando a chave privada do emissor, provando a **autenticidade** e a **integridade**.</li>
+                        <li>**Revogação de Certificado:** Se uma chave privada vaza, o certificado deve ser revogado.
+                            <ul>
+                                <li>**CRL (Certificate Revocation List):** Uma lista (historicamente lenta e grande) de certificados revogados.</li>
+                                <li>**OCSP (Online Certificate Status Protocol):** Permite a consulta do status do certificado em tempo real, sendo muito mais rápido.</li>
+                            </ul>
+                        </li>
+                    </ul>
+                `,
+                redes: `
+                    <h2>Arquitetura de Segurança de Rede (Defesa em Profundidade)</h2>
+                    <p>As redes modernas são segmentadas para conter violações.</p>
+                    <ul>
+                        <li>**DMZ (Zona Desmilitarizada):** Zona de segurança de rede criada entre duas redes. Hospeda serviços que devem ser acessíveis pela rede externa (Internet) e, portanto, são considerados de maior risco.</li>
+                        <li>**VLANs (Virtual Local Area Networks):** Segmentação lógica de tráfego dentro do mesmo switch físico. Permite isolar tráfego (Ex: VLAN para convidados, VLAN para servidores críticos).</li>
+                        <li>**Sub-Rede Zero Trust:** Uma abordagem moderna que usa micro-segmentação para tratar cada carga de trabalho (workload) ou recurso individual como seu próprio segmento, aplicando políticas de acesso estritas.</li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>Firewalls Avançados e Sistemas de Monitoramento</h2>
+                    <ul>
+                        <li>**Firewall de Inspeção Profunda de Pacotes (DPI):** Firewalls de Última Geração (NGFW) que inspecionam o conteúdo real (Payload) dos pacotes de rede, e não apenas o cabeçalho (IP/Porta), para identificar malware ou ataques de camada 7.</li>
+                        <li>**IDS (Intrusion Detection System):** Apenas alerta sobre atividades suspeitas.
+                            <ul>
+                                <li>**Baseado em Assinatura:** Busca por padrões de ataque conhecidos (mais rápido).</li>
+                                <li>**Baseado em Anomalia (Comportamental):** Cria uma linha de base do tráfego normal e alerta sobre desvios (detecta Zero-Days).</li>
+                            </ul>
+                        </li>
+                        <li>**IPS (Intrusion Prevention System):** Diferente do IDS, o IPS age ativamente, bloqueando ou descartando tráfego malicioso. É sempre colocado **Inline**.</li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>Segurança Wi-Fi e VPNs</h2>
+                    <ul>
+                        <li>**Wi-Fi 802.1x (Enterprise Mode):** Usa um servidor **RADIUS** (Remote Authentication Dial-In User Service) para autenticar cada usuário individualmente com credenciais. Essencial para redes corporativas.</li>
+                        <li>**VPN (Virtual Private Network):** Cria um túnel seguro (criptografado) através de uma rede insegura.
+                            <ul>
+                                <li>**IPSec:** Opera na camada 3 (Rede) e oferece dois modos: **Tunnel** (cifra o pacote inteiro) e **Transport** (cifra apenas o payload).</li>
+                                <li>**SSL/TLS VPN:** Opera na camada 4/7, permitindo acesso via navegador web (Web Portal) ou cliente. Mais fácil de atravessar firewalls.</li>
+                            </ul>
+                        </li>
+                    </ul>
+                `,
+                iam: `
+                    <h2>Identidade, Autenticação e Autorização</h2>
+                    <p>O Gerenciamento de Identidade e Acesso (IAM) é a base do Zero Trust.</p>
+                    
+                    <h3>Autenticação Multifator (MFA) - Tipos e Implementação</h3>
+                    <p>MFA combina fatores (Saber, Ter, Ser):</p>
+                    <ul>
+                        <li><strong>OTP (One-Time Password):</strong> Senhas temporárias. Pode ser **TOTP** (Baseado em Tempo, ex: Google Authenticator) ou **HOTP** (Baseado em Hash, ex: token de hardware).</li>
+                        <li><strong>Biometria (Fator 'Ser'):</strong> Deve ser armazenada em formato não-reversível (hash) ou em ambientes seguros (TPM/Secure Enclave) para prevenir roubo e reuso.</li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>Controle de Acesso (Modelos Avançados)</h2>
+                    <p>Além dos modelos DAC/MAC/RBAC:</p>
+                    <ul>
+                        <li>**ABAC (Attribute-Based Access Control):** Concede acesso baseado em **Atributos** (características) do usuário, do recurso e do ambiente (Ex: Se o usuário é do "Departamento A" E está no "Horário Comercial" E o "Recurso é classificado como Público"). Altamente granular e dinâmico.</li>
+                        <li>**Privileged Access Management (PAM):** Foca em proteger e gerenciar contas de alto risco (contas de administrador, root). O PAM usa senhas aleatórias e rotativas para essas contas e monitora cada sessão.</li>
+                    </ul>
+
+                    <h3>Princípios Essenciais de Autorização</h3>
+                    <ul>
+                        <li>**Princípio do Mínimo Privilégio (PoLP):** Dar ao usuário/processo apenas as permissões necessárias para realizar o trabalho, e não mais.</li>
+                        <li>**Separação de Deveres (Separation of Duties - SoD):** Dividir uma tarefa crítica entre múltiplas pessoas para evitar que um único indivíduo possa fraudar ou comprometer um sistema (Ex: Uma pessoa cria um novo usuário, outra pessoa aprova o acesso dele).</li>
+                    </ul>
+                `,
+                cloud_endpoints: `
+                    <h2>Segurança em Cloud (Nuvem)</h2>
+                    <h3>Modelo de Responsabilidade Compartilhada (Detalhamento)</h3>
+                    <p>Em todos os modelos de Cloud, a **Responsabilidade dos Dados do Cliente** (Criptografia, Backups, Classificação) é sempre do **Cliente**.</p>
+                    <table style="width:100%; color:var(--color-text-main); border: 1px solid var(--color-primary); border-collapse: collapse;">
+                        <tr style="background-color:var(--color-secondary); color:var(--color-bg-dark);"><th>Responsabilidade</th><th>IaaS (Ex: AWS EC2)</th><th>PaaS (Ex: AWS Lambda)</th><th>SaaS (Ex: Office 365)</th></tr>
+                        <tr><td>Rede/Host Físico</td><td>CSP</td><td>CSP</td><td>CSP</td></tr>
+                        <tr><td>Sistema Operacional (Patching)</td><td>**Cliente**</td><td>CSP</td><td>CSP</td></tr>
+                        <tr><td>Aplicações e Configurações</td><td>**Cliente**</td><td>**Cliente**</td><td>CSP</td></tr>
+                        <tr><td>Dados e Classificação</td><td>**Cliente**</td><td>**Cliente**</td><td>**Cliente**</td></tr>
+                    </table>
+
+                    <hr>
+
+                    <h2>Segurança de Endpoints e Hardening</h2>
+                    <p>Endpoints (Laptops, Servidores) são frequentemente o alvo inicial de ataques.</p>
+                    <ul>
+                        <li>**Endpoint Detection and Response (EDR):** Ferramentas avançadas que vão além do antivírus tradicional. Elas monitoram continuamente o sistema em busca de comportamento malicioso, registram dados e fornecem recursos de resposta (como isolamento ou rollback).</li>
+                        <li>**Hardening de SO:** O processo de remover ou desativar serviços, portas e contas padrão desnecessárias para reduzir a **Superfície de Ataque**. O princípio da **Imutabilidade** (tornar a configuração do servidor estática e não permitir mudanças após o deploy) é chave no Hardening moderno.</li>
+                    </ul>
+
+                    <h3>Dispositivos Móveis e IoT</h3>
+                    <ul>
+                        <li>**MDM (Mobile Device Management):** Solução que aplica políticas de segurança (criptografia, senhas complexas) e permite o **Wipe Remoto** (limpeza de dados) em caso de perda do dispositivo.</li>
+                        <li>**BYOD (Bring Your Own Device):** Permite que o funcionário use seu dispositivo pessoal. O risco é mitigado com **Containerização** de dados corporativos e um MDM restritivo.</li>
+                    </ul>
+                `,
+                grc: `
+                    <h2>Governança, Risco e Conformidade (GRC)</h2>
+                    <p>GRC é o framework que garante o alinhamento da segurança com os objetivos de negócio. **Governança** (direção e monitoramento), **Risco** (avaliação e tratamento), **Conformidade** (cumprimento de regras).</p>
+                    
+                    <h3>Análise e Tratamento de Risco</h3>
+                    <ul>
+                        <li><strong>Análise Quantitativa:</strong> Mede o risco em termos **financeiros**. Inclui o cálculo de **ALE (Annual Loss Expectancy)** = **SLE** (Single Loss Expectancy) x **ARO** (Annual Rate of Occurrence).</li>
+                        <li><strong>Análise Qualitativa:</strong> Classifica o risco usando termos subjetivos (Alto, Médio, Baixo). Mais rápido e comum.</li>
+                    </ul>
+                    <div class="tool-box">**Frameworks:** ISO 27001 (Padrão de Sistema de Gestão de SI) e NIST (Abordagem baseada em risco e controles práticos).</div>
+
+                    <hr>
+
+                    <h2>Gestão de Vulnerabilidades e Testes</h2>
+                    <ul>
+                        <li>**Gestão de Vulnerabilidades:** Ciclo contínuo de **Scanning** (identificar vulnerabilidades), **Avaliação de Risco** (priorizar) e **Remediação** (aplicar patch). Diferente do Pentest, foca na identificação automatizada.</li>
+                        <li>**Teste de Penetração (Pentest):**
+                            <ul>
+                                <li>**White Box:** Pentester tem conhecimento total do sistema (código-fonte, arquitetura). Simula um atacante interno ou desenvolvedor.</li>
+                                <li>**Black Box:** Pentester não tem conhecimento prévio (como um atacante externo real).</li>
+                                <li>**Grey Box:** Conhecimento limitado (Ex: credenciais de usuário padrão).</li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>Continuidade de Negócio e Resposta a Incidentes</h2>
+                    <ul>
+                        <li>**Ciclo de Resposta a Incidentes (Fases Cruciais):**
+                            <ol>
+                                <li>**Preparação:** Treinamento, planos.</li>
+                                <li>**Detecção e Análise:** Identificar e entender o ataque.</li>
+                                <li>**Contenção:** Ação mais crítica (isolar o sistema).</li>
+                                <li>**Erradicação e Recuperação:** Remover a causa e restaurar.</li>
+                                <li>**Lições Aprendidas:** Melhorar os processos.</li>
+                            </ol>
+                        </li>
+                        <li>**RTO/RPO:** O **RTO** (Recovery Time Objective) é o tempo máximo para voltar a operar. O **RPO** (Recovery Point Objective) é a perda máxima de dados tolerável (define a frequência do backup).</li>
+                    </ul>
+                `,
+                
+                // MÓDULOS NOVOS (8 ao 20)
+                hacking_metodologia: `
+                    <h2>O Código de Ética e as Fases do Pentest</h2>
+                    <p>O Hacking Ético é o uso autorizado de ferramentas e táticas para descobrir vulnerabilidades. O **consentimento explícito** e a **transparência** são inegociáveis. O principal objetivo é a defesa proativa.</p>
+
+                    <h3>Metodologia Padrão de Teste de Penetração</h3>
+                    <ol>
+                        <li>**Reconhecimento (Reconhecimento/Footprinting):** Coleta passiva e ativa de informações sobre o alvo (Ex: domínios, IPs, tecnologias usadas).</li>
+                        <li>**Scanning e Enumeração:** Mapear a rede do alvo, portas abertas e serviços em execução (Ex: Nmap).</li>
+                        <li>**Ganhando Acesso (Gaining Access):** Exploração de vulnerabilidades (Ex: SQLi, XSS, estouro de buffer) ou uso de credenciais válidas.</li>
+                        <li>**Manutenção do Acesso (Maintaining Access):** Instalação de backdoors, rootkits ou contas secretas para acesso futuro.</li>
+                        <li>**Limpeza de Rastros (Covering Tracks):** Exclusão de logs, desinstalação de ferramentas, revertendo alterações para não deixar vestígios.</li>
+                        <li>**Relatório (Reporting):** Documentação detalhada das vulnerabilidades encontradas, incluindo o risco e as recomendações de mitigação. (O objetivo final do Pentest!)</li>
+                    </ol>
+
+                    <hr>
+
+                    <h2>Tipos de Pentest e Escopo</h2>
+                    <p>O escopo define o que é permitido e o que não é. O contrato (**Rules of Engagement**) é fundamental.</p>
+                    <ul>
+                        <li>**Targeted Test (Teste Alvo):** A equipe de segurança e os Pentesters trabalham juntos, compartilhando informações e monitorando o ataque.</li>
+                        <li>**Blind Test (Teste Cego):** O Pentester recebe apenas o nome da empresa. Simula um atacante externo real, sem conhecimento prévio.</li>
+                        <li>**Double Blind Test (Teste Duplamente Cego):** A equipe de segurança interna não é notificada sobre a data do Pentest. Avalia a capacidade de detecção (Blue Team).</li>
+                        <li>**War-Dialing:** Antiga técnica de discar números de telefone aleatórios para encontrar modems. Hoje, refere-se a escanear grandes faixas de IPs.</li>
+                    </ul>
+                `,
+                scanning_enum: `
+                    <h2>Nmap Avançado (Network Mapper)</h2>
+                    <p>O Nmap é a ferramenta padrão de Scanning e Enumeration. Ele não só encontra portas abertas, mas também determina o sistema operacional e a versão do serviço.</p>
+                    <ul>
+                        <li>**Scan TCP Connect (-sT):** O Nmap completa o handshake de 3 vias (**SYN, SYN/ACK, ACK**). Mais lento e barulhento, mas preciso.</li>
+                        <li>**Scan SYN/Stealth (-sS):** O Nmap envia o SYN, recebe o SYN/ACK, mas envia um **RST** (Reset) em vez do ACK. Não completa a conexão TCP (Stealthier) e muitos firewalls tradicionais não o registram como uma conexão completa.</li>
+                        <li>**Scan UDP (-sU):** Demorado e impreciso, pois UDP não tem confirmação. Muitas vezes usado para DNS, SNMP e outros serviços baseados em UDP.</li>
+                    </ul>
+                    <div class="tool-box">**NSE (Nmap Scripting Engine):** Permite automatizar tarefas, como checar a versão do serviço, vulnerabilidades conhecidas ou ataques de força bruta, usando scripts Lua.</div>
+
+                    <hr>
+
+                    <h2>Enumeração de Serviços Comuns</h2>
+                    <p>Enumeration é a extração ativa de informações de usuários, recursos e serviços.</p>
+                    <ul>
+                        <li>**Enumeração SNMP:** O Simple Network Management Protocol (porta 161) permite consultar dispositivos. Senhas padrão (**"public", "private"**) permitem a um atacante obter um mapa detalhado da rede e das configurações do dispositivo.</li>
+                        <li>**Enumeração SMB/Windows:** Protocolo Server Message Block (portas 139, 445). Enumerar usuários e recursos compartilhados. A falha de **Null Session** permite a um atacante não autenticado acessar informações básicas.</li>
+                        <li>**Enumeração DNS (Zone Transfer):** Se mal configurado, um servidor DNS pode permitir uma transferência de zona (**AXFR**) para qualquer cliente, revelando todos os hosts e subdomínios da rede interna.</li>
+                    </ul>
+                `,
+                web_avancada: `
+                    <h2>Server-Side Request Forgery (SSRF)</h2>
+                    <p>O SSRF é uma vulnerabilidade que permite a um atacante fazer o servidor de uma aplicação web fazer requisições para URLs que ele escolhe. O servidor age como um proxy para o atacante.</p>
+                    <ul>
+                        <li>**Alvos Comuns:** Serviços de Metadata Cloud (Ex: AWS IMDS), hosts internos (Ex: 127.0.0.1, 10.x.x.x), servidores internos de API ou arquivos.</li>
+                        <li>**Impacto:** Acesso a credenciais de Cloud (chaves de acesso), varredura de portas internas, ou acesso a serviços de administração restritos.</li>
+                        <li>**Mitigação:** Whitelist de URLs permitidas (o mais seguro) ou Validação e Sanitização estrita da entrada do usuário.</li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>XML External Entities (XXE)</h2>
+                    <p>O XXE ocorre quando um parser de XML de uma aplicação permite a inclusão de entidades externas definidas pelo usuário, o que pode levar à exposição de dados confidenciais ou negação de serviço.</p>
+                    <ul>
+                        <li>**Exploração:** O atacante define uma **entidade externa** (Ex: <code><!ENTITY xxe SYSTEM "file:///etc/passwd"></code>) que, ao ser processada pelo servidor, força a aplicação a ler um arquivo local e incluir seu conteúdo no XML de resposta.</li>
+                        <li>**Impacto:** Exfiltração de arquivos (Ex: /etc/passwd), port scanning interno, ou DoS (Denial of Service) por meio de um "Bilion Laughs Attack" (XML bomb).</li>
+                        <li>**Mitigação:** Desativar a capacidade de processamento de DTDs (Document Type Definitions) externas no parser de XML.</li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>Injeção NoSQL e Deserialização Insegura</h2>
+                    <ul>
+                        <li>**Injeção NoSQL:** Semelhante ao SQLi, mas explora a forma como databases NoSQL (Ex: MongoDB) constroem consultas. Como o NoSQL usa chaves e valores (JSON/BSON), o atacante pode injetar operadores de consulta (Ex: `$ne` - not equal) para modificar a lógica de autenticação.</li>
+                        <li>**Deserialização Insegura:** Ocorre quando uma aplicação transforma dados serializados (Ex: JSON, YAML, Java Objects) de volta em objetos de programação sem validação. O atacante injeta um payload malicioso na string serializada, que é executado durante a deserialização, levando à **Execução Remota de Código (RCE)**.</li>
+                    </ul>
+                `,
+                api_security: `
+                    <h2>OWASP API Security Top 10</h2>
+                    <p>As APIs modernas (REST, GraphQL) são a nova superfície de ataque. A lista do OWASP foca em riscos específicos de APIs.</p>
+                    <p>Dois dos riscos mais críticos:</p>
+                    <ul>
+                        <li>**Broken Object Level Authorization (BOLA / IDOR):** Ocorre quando a aplicação não verifica se o usuário autenticado está autorizado a acessar o recurso específico (Objeto) que está solicitando. É o risco mais comum em APIs.</li>
+                        <li>**Broken Function Level Authorization (BFLA):** Falha em distinguir permissões entre funções de usuário. Ocorre quando um usuário normal pode acessar um endpoint de administração simplesmente alterando a URL (Ex: /api/v1/admin/users).</li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>Ataques de Autenticação e Rate Limiting em APIs</h2>
+                    <ul>
+                        <li>**Mass Assignment:** O atacante envia campos (propriedades) que não deveriam ser editáveis (Ex: <code>"is_admin": true</code>) em uma requisição, e a API aceita e atualiza o objeto no back-end.</li>
+                        <li>**Rate Limiting Quebrado (Broken Rate Limiting):** A API falha em restringir o número de requisições que um cliente pode fazer em um período de tempo. Isso leva a ataques de Força Bruta, Denegação de Serviço por Consumo Ilimitado de Recursos ou abuso de funcionalidades (Ex: redefinir senha ilimitadamente).</li>
+                        <li>**Gerenciamento de Inventário Inadequado:** Exposição de endpoints antigos, não documentados ou versões antigas da API (Ex: /api/v1/user e /api/v2/user). Isso permite que atacantes explorem vulnerabilidades já corrigidas em versões mais novas.</li>
+                    </ul>
+                `,
+                container_security: `
+                    <h2>Segurança de Imagens Docker (Build Time)</h2>
+                    <p>A segurança de contêineres começa na construção da imagem.</p>
+                    <ul>
+                        <li>**Princípio do Mínimo Privilégio:** Use imagens **distroless** ou baseadas em Alpine (menor superfície de ataque). Não inclua ferramentas de build ou credenciais na imagem final.</li>
+                        <li>**User Namespace:** Não execute o contêiner como **root** (usuário padrão). Use a instrução `USER` no Dockerfile para executar a aplicação com um usuário não privilegiado.</li>
+                        <li>**Scanning de Vulnerabilidades:** Use ferramentas como Trivy ou Clair para escanear a imagem por dependências vulneráveis antes de publicá-la no registro.</li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>Segurança em Kubernetes (Runtime)</h2>
+                    <p>Kubernetes (K8s) é um orquestrador complexo com muitos pontos de controle.</p>
+                    <ul>
+                        <li>**RBAC (Role-Based Access Control):** Controle de acesso baseado em função para usuários e contas de serviço do K8s. Uma política RBAC mal configurada pode dar a um Pod acesso a segredos de outros Pods.</li>
+                        <li>**Network Policies:** Por padrão, os Pods em um cluster K8s podem se comunicar livremente. As políticas de rede (YAML) são essenciais para implementar a **Micro-Segmentação** e restringir o tráfego Pod-a-Pod.</li>
+                        <li>**Secrets:** Credenciais e dados sensíveis devem ser armazenados como K8s Secrets e, idealmente, criptografados em repouso (KMS Provider). Nunca armazene secrets em arquivos de configuração do Pod (YAML).</li>
+                    </ul>
+                    <div class="warning-box">**Risco de Evasão:** Um contêiner que permite o acesso direto ao socket Docker do host pode levar a uma **Evasão do Contêiner** e ao controle total do nó (Node).</div>
+                `,
+                malware_analysis: `
+                    <h2>Tipos de Análise de Malware</h2>
+                    <p>A análise de malware é a ciência de reverter e entender o comportamento de programas maliciosos.</p>
+                    
+                    <h3>Análise Estática</h3>
+                    <p>Estudo do código sem executá-lo. Foca em strings, cabeçalhos, metadados e estrutura do binário.</p>
+                    <ul>
+                        <li>**Ferramentas:** `strings` (extrai texto legível), `file` (identifica o tipo), `PE-View` (estrutura PE/cabeçalhos Windows), `IDA Pro` (desmontagem do código).</li>
+                        <li>**Busca por Indicadores de Compromisso (IOCs):** Endereços IP, nomes de arquivos, hashes específicos (MD5, SHA-256).</li>
+                    </ul>
+
+                    <hr>
+
+                    <h3>Análise Dinâmica (Sandboxing)</h3>
+                    <p>Execução do malware em um ambiente seguro e isolado (**Sandbox**).</p>
+                    <ul>
+                        <li>**Monitoramento:** Observar as chamadas de sistema, as alterações no registro, a atividade de rede (C2 - Command and Control) e os arquivos criados/modificados.</li>
+                        <li>**Ferramentas:** `Cuckoo Sandbox`, `Procmon`, `Wireshark`.</li>
+                        <li>**Técnicas Comuns:** Muitos malwares usam técnicas **Anti-VM** (Anti-Virtual Machine) ou **Anti-Debugging** para evitar a análise.</li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>Engenharia Reversa Básica</h2>
+                    <p>Desmontagem do código de máquina em Assembly. Objetivos:</p>
+                    <ul>
+                        <li>Descobrir o algoritmo de descriptografia de um Ransomware.</li>
+                        <li>Identificar a função que lida com o C2 para bloquear o tráfego.</li>
+                        <li>Remover verificações de licença ou anti-análise.</li>
+                    </ul>
+                `,
+                threat_hunting: `
+                    <h2>Conceitos de Threat Hunting</h2>
+                    <p>**Threat Hunting** é a prática proativa e iterativa de procurar ameaças ocultas que não foram detectadas por sistemas de segurança automatizados (IDS/Antivírus).</p>
+                    <ul>
+                        <li>**Foco:** Não é responder a um alerta (SOC - Security Operations Center), mas sim **provar ou refutar** uma hipótese (Ex: "Existe um Movimento Lateral não detectado na rede de desenvolvimento?").</li>
+                        <li>**Ferramentas:** SIEM (Splunk, Elastic), EDR (Endpoint Detection and Response) e análises de Log avançadas.</li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>MITRE ATT&CK Framework</h2>
+                    <p>É uma base de conhecimento globalmente acessível de táticas e técnicas de adversários baseada em observações do mundo real. É a linguagem padrão do Threat Hunting.</p>
+                    <ul>
+                        <li>**Táticas:** O objetivo técnico de alto nível do ataque (Ex: **Initial Access**, **Lateral Movement**, **Exfiltration**).</li>
+                        <li>**Técnicas (T):** Como o adversário atinge a tática (Ex: T1003 - Credential Dumping, T1059 - Command and Scripting Interpreter).</li>
+                        <li>**Uso:** Mapear as capacidades defensivas (**Blue Team**) contra as técnicas do adversário (**Red Team**) e identificar as lacunas.</li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>OSINT (Open Source Intelligence)</h2>
+                    <p>Coleta de informações de fontes públicas. É crucial para o Reconhecimento e a Inteligência de Ameaças.</p>
+                    <ul>
+                        <li>**Fontes:** Redes sociais, registros de domínio (WHOIS), Shodan (buscas por dispositivos expostos), Google Dorking (busca avançada no Google).</li>
+                        <li>**Objetivo:** Obter informações sem interagir diretamente com o alvo, mantendo o anonimato.</li>
+                    </ul>
+                `,
+                forensics: `
+                    <h2>Introdução ao Digital Forensics</h2>
+                    <p>Forensics Digital é a coleta, preservação, análise e apresentação de evidências digitais de forma legalmente aceitável (admissibilidade).</p>
+
+                    <h3>A Cadeia de Custódia (Chain of Custody)</h3>
+                    <p>O processo mais crítico. Deve documentar o que, quando, onde, por quem e como a evidência foi tratada desde a coleta até o tribunal. Uma cadeia de custódia quebrada torna a evidência inadmissível.</p>
+
+                    <hr>
+
+                    <h2>Preservação e Imagem de Dados</h2>
+                    <ul>
+                        <li>**Princípio da Não-Alteração:** A evidência original nunca deve ser alterada. O trabalho é feito em uma **Cópia Forense** (Imagem).</li>
+                        <li>**Aquisição (Imaging):** Criar uma cópia de bit a bit (Bitstream Copy) do meio (HDD, memória RAM). Ferramentas como `dd`, `FTK Imager` ou `EnCase`.</li>
+                        <li>**Hashing:** O hash da imagem (Ex: SHA-256) deve ser calculado antes e depois da cópia para provar a **Integridade** da evidência.</li>
+                        <li>**Live vs. Post-Mortem:** Coleta de dados voláteis (memória, processos) vs. dados persistentes (disco rígido).</li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>Análise de Artefatos Comuns</h2>
+                    <ul>
+                        <li>**Análise de Memória (RAM):** Artefatos voláteis (processos em execução, chaves de criptografia, comandos de rede). Ferramenta principal: **Volatility Framework**.</li>
+                        <li>**Análise de Disco:** Logs de sistema, entradas de registro (Registry), arquivos excluídos, metadados.</li>
+                        <li>**Análise de Rede:** Captura de pacotes (PCAP) para reconstruir a comunicação, descobrir C2, ou exfiltração de dados. Ferramenta: **Wireshark**.</li>
+                    </ul>
+                `,
+                email_security: `
+                    <h2>Protocolos de Autenticação de Email (Anti-Spoofing)</h2>
+                    <p>O Spoofing de email (falsificação de remetente) é a base do Phishing. Os seguintes padrões DNS ajudam a mitigar isso:</p>
+                    
+                    <h3>SPF (Sender Policy Framework)</h3>
+                    <p>Lista, no registro DNS do domínio, quais **endereços IP** estão autorizados a enviar e-mail em nome desse domínio. O servidor de recebimento verifica se o IP de envio está na lista.</p>
+                    
+                    <h3>DKIM (DomainKeys Identified Mail)</h3>
+                    <p>Adiciona uma **Assinatura Digital** ao cabeçalho do email. O servidor de recebimento usa a chave pública no DNS para verificar se o conteúdo do e-mail não foi alterado em trânsito e se o remetente é autorizado.</p>
+
+                    <hr>
+
+                    <h2>DMARC (Domain-based Message Authentication, Reporting and Conformance)</h2>
+                    <p>O DMARC unifica o SPF e o DKIM e instrui o servidor de recebimento o que fazer se um e-mail falhar em uma ou ambas as verificações.</p>
+                    <ul>
+                        <li>**Políticas:**
+                            <ul>
+                                <li>**p=none:** Monitoramento (enviar relatórios).</li>
+                                <li>**p=quarantine:** Colocar e-mails falhos na caixa de spam (quarentena).</li>
+                                <li>**p=reject:** Rejeitar e-mails falhos (bloqueio total).</li>
+                            </ul>
+                        </li>
+                        <li>**Relatórios:** O DMARC envia relatórios XML (via URI) ao proprietário do domínio, dando visibilidade sobre tentativas de spoofing ou falhas de configuração.</li>
+                    </ul>
+                `,
+                ot_ics: `
+                    <h2>Diferenças entre Segurança de TI e OT</h2>
+                    <p>**OT (Operational Technology)** refere-se a sistemas de controle industrial (ICS/SCADA) que monitoram e controlam processos físicos (Ex: usinas de energia, fábricas). O foco da segurança muda drasticamente.</p>
+                    <table style="width:100%; color:var(--color-text-main); border: 1px solid var(--color-primary); border-collapse: collapse;">
+                        <tr style="background-color:var(--color-secondary); color:var(--color-bg-dark);"><th>Foco</th><th>Ambiente de TI (Tradicional)</th><th>Ambiente de OT/ICS (Industrial)</th></tr>
+                        <tr><td>Prioridade CIA</td><td>Confidencialidade, Integridade, Disponibilidade</td><td>**Disponibilidade**, Integridade, Confidencialidade</td></tr>
+                        <tr><td>Patching</td><td>Rotineiro (Mensal)</td><td>Muito raro (Pode parar a produção)</td></tr>
+                        <tr><td>Sistemas</td><td>Comerciais (Windows/Linux)</td><td>Legados, proprietários, tempo real</td></tr>
+                    </table>
+
+                    <hr>
+
+                    <h2>Ameaças e Controles Comuns em OT</h2>
+                    <ul>
+                        <li>**Ameaças:** Malware específico (Ex: Stuxnet, Triton), acesso remoto inseguro e falta de segmentação de rede.</li>
+                        <li>**Segmentação:** O uso da **arquitetura Purdue Model** para dividir a rede em zonas (Nível 0: Processo, Nível 5: Corporativo) é padrão para criar barreiras de segurança.</li>
+                        <li>**Protocolos:** Protocolos industriais (Modbus, Profinet) são frequentemente inseguros e não usam autenticação/criptografia por padrão.</li>
+                        <li>**Air Gap (Mitigação):** A separação física (Rede IT separada da OT) é o ideal, mas a necessidade de dados de produção frequentemente força o uso de uma **DMZ Industrial (IDMZ)**.</li>
+                    </ul>
+                `,
+                devsecops: `
+                    <h2>O Paradigma DevSecOps: Shift-Left</h2>
+                    <p>**DevSecOps** é a integração de segurança em todas as fases do ciclo de vida de desenvolvimento de software (SDLC), do design à produção. O lema é **"Shift Left"**: Mover a segurança para a esquerda (mais cedo no ciclo).</p>
+                    <ul>
+                        <li>**Benefício:** É mais barato e rápido corrigir uma vulnerabilidade na fase de codificação do que na produção.</li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>Ferramentas de Teste no Pipeline de CI/CD</h2>
+                    <p>As ferramentas de segurança são automatizadas no pipeline (CI/CD - Integração Contínua/Entrega Contínua):</p>
+                    <ul>
+                        <li>**SAST (Static Application Security Testing):** Analisa o **código-fonte** sem executá-lo. Detecta falhas de codificação (Ex: Injeção de SQL, hard-coded passwords). Ideal para o estágio de código/build.</li>
+                        <li>**DAST (Dynamic Application Security Testing):** Ataca a aplicação **em execução** (como um Pentester Black Box). Detecta falhas de runtime (Ex: XSS, falhas de sessão). Ideal para o estágio de Staging/Teste.</li>
+                        <li>**SCA (Software Composition Analysis):** Verifica vulnerabilidades em **dependências** e bibliotecas de terceiros (Ex: Log4j, OpenSSL).</li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>Infraestrutura como Código (IaC) Security</h2>
+                    <p>O provisionamento de infraestrutura (Ex: Terraform, CloudFormation) também deve ser seguro.</p>
+                    <ul>
+                        <li>**Scanning de IaC:** Ferramentas como **Checkov** ou **Trivy** verificam arquivos de IaC (YAML, JSON, HCL) em busca de configurações inseguras (Ex: S3 bucket público, firewall com porta 22 aberta).</li>
+                        <li>**Imutabilidade:** O princípio de não fazer alterações manuais nos servidores de produção. Qualquer alteração deve ser feita através do pipeline (IaC), garantindo que a infraestrutura seja reproduzível e auditável.</li>
+                    </ul>
+                `,
+                engenharia_social: `
+                    <h2>Vectores e Psicologia da Engenharia Social</h2>
+                    <p>Engenharia Social é a arte de manipular pessoas para obter informações confidenciais. O fator humano é o elo mais fraco.</p>
+                    <ul>
+                        <li>**Princípios Psicológicos:**
+                            <ul>
+                                <li>**Autoridade:** A vítima obedece a uma figura de autoridade (Ex: "Eu sou do suporte técnico!").</li>
+                                <li>**Escassez/Urgência:** Criar um senso de urgência para evitar o pensamento crítico (Ex: "Sua conta será bloqueada em 5 minutos!").</li>
+                                <li>**Consistência/Compromisso:** Pedir pequenos favores antes do pedido principal (passos do ataque).</li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>Técnicas de Ataque Avançadas</h2>
+                    <ul>
+                        <li>**Vishing (Voice Phishing):** Phishing por telefone, muitas vezes usando VoIP e spoofing de ID de chamada para parecer legítimo (Ex: ligar se passando por um executivo da Microsoft).</li>
+                        <li>**Pretexting:** Criação de um cenário (pretexto) crível e convincente para roubar informações (Ex: "Sou da auditoria, preciso confirmar seu nome de usuário para o relatório").</li>
+                        <li>**Tailgating (Piggybacking):** Entrar em uma área restrita seguindo de perto uma pessoa autorizada (Ex: "Esqueci meu cartão, pode segurar a porta?").</li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>Mitigação e Conscientização Efetiva</h2>
+                    <ul>
+                        <li>**Treinamento Anti-Phishing:** Simulações de Phishing regulares e de qualidade, focando nos riscos atuais.</li>
+                        <li>**Política de 'Verify, Don't Trust':** Instrui funcionários a sempre verificar a identidade de solicitantes de informações sensíveis (ligar para um número conhecido, usar outro canal).</li>
+                        <li>**Separação de Deveres:** Implementar controles para que um único erro humano não leve a um incidente catastrófico (Ex: 4 olhos na transferência de dinheiro).</li>
+                    </ul>
+                `,
+                carreira_certificacoes: `
+                    <h2>Roteiro de Carreira em Cibersegurança</h2>
+                    <p>A cibersegurança é ampla. O ideal é focar em uma das seguintes trilhas:</p>
+                    <ul>
+                        <li>**Trilha Defensiva (Blue Team):** Foco em SOC, EDR, SIEM, Forensics e Defesa de Cloud. (Ex: Analista SOC, Engenheiro de Segurança).</li>
+                        <li>**Trilha Ofensiva (Red Team):** Foco em Hacking Ético, Pentest, Exploração e Engenharia Reversa. (Ex: Pentester, Threat Hunter).</li>
+                        <li>**Trilha GRC:** Foco em Políticas, Risco, Conformidade, Auditoria e LGPD. (Ex: Auditor de SI, Gerente de Risco).</li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>Certificações Essenciais</h2>
+                    <p>Certificações validam o conhecimento prático e teórico, sendo um diferencial no mercado.</p>
+                    <ul>
+                        <li>**Entrada (Entry-Level):** **CompTIA Security+** (Fundamentos de Defesa). **eJPT** (Hacking Ético Básico e Prático).</li>
+                        <li>**Intermediário/Avançado:** **OSCP (Offensive Security Certified Professional)** (Pentest mão na massa). **CISSP (Certified Information Systems Security Professional)** (Gerenciamento e Governança, considerado o 'Gold Standard').</li>
+                        <li>**Cloud:** **AWS/Azure Security Specialty** (Focado em segurança na nuvem).</li>
+                    </ul>
+
+                    <hr>
+
+                    <h2>Habilidades Técnicas e Soft Skills</h2>
+                    <ul>
+                        <li>**Hard Skills:** Conhecimento de Rede (TCP/IP), Linux/Shell Scripting, Programação (Python para automação), Cloud Computing.</li>
+                        <li>**Soft Skills:** Comunicação (crucial para relatórios e GRC), Pensamento Crítico, Resolução de Problemas, e a capacidade de aprender continuamente.</li>
+                    </ul>
+                `,
+                certificate: ``
+            },
+
+            // --- QUESTÕES DO QUIZ ---
+            quizzes: {
+                // Módulos 1-7 (Mantidos como antes)
+                fundamentos: [
+                    { q: "Qual princípio da Tríade CIA é violado quando um ataque de Ransomware Crypto impede o acesso aos dados e sistemas?", a: ["Confidencialidade", "Não-Repúdio", "Integridade", "Disponibilidade"], correct: 3 },
+                    { q: "Um controle que remove um malware após sua detecção é classificado como qual tipo de controle?", a: ["Dissuasivo", "Preventivo", "Detectivo", "Corretivo"], correct: 3 },
+                    { q: "O modelo de segurança Zero Trust (ZTA) baseia-se fundamentalmente no princípio de:", a: ["Acesso baseado no perímetro de rede", "Confiar implicitamente em usuários internos", "Autenticar e autorizar cada requisição", "Usar o firewall como principal defesa"], correct: 2 },
+                    { q: "No contexto da Tríade CIA, qual ferramenta é primariamente utilizada para garantir a Integridade dos dados?", a: ["Criptografia AES", "Redundância de hardware", "Hashing (Ex: SHA-256)", "MFA"], correct: 2 },
+                    { q: "Qual dos seguintes é considerado um pilar do risco em segurança cibernética?", a: ["Conformidade", "Ativo", "Dispositivos Móveis", "Separação de Deveres"], correct: 1 },
+                    { q: "A Micro-Segmentação é uma técnica do ZTA cujo principal objetivo é:", a: ["Aumentar a velocidade da rede", "Reduzir o movimento lateral de um atacante", "Substituir todos os firewalls", "Gerar relatórios de conformidade"], correct: 1 },
+                    { q: "No modelo DAD, qual violação corresponde à perda da Confidencialidade?", a: ["Destruction", "Denial", "Disclosure", "Alteration"], correct: 2 },
+                    { q: "Um aviso de login que informa que o uso do sistema será monitorado é um exemplo de controle:", a: ["Corretivo", "Detectivo", "Dissuasivo", "Técnico"], correct: 2 },
+                    { q: "Qual dos seguintes não é um objetivo da Tríade CIA?",  a: ["Confidencialidade", "Integridade", "Não-Repúdio", "Disponibilidade"], correct: 2 },
+                    { q: "O princípio do 'Need to Know' (Necessidade de Conhecer) está mais diretamente ligado a qual pilar da Tríade CIA?", a: ["Disponibilidade", "Integridade", "Confidencialidade", "Autenticidade"], correct: 2 },
+                ],
+                ameacas: [
+                    { q: "A principal diferença entre um Vírus e um Worm é que o Worm é:", a: ["Um ataque de engenharia social", "Auto-replicante, sem necessidade de hospedeiro", "Apenas um disfarce (Trojan)", "Mais fácil de remover do sistema"], correct: 1 },
+                    { q: "Um ataque de **Dupla Extorsão** de Ransomware envolve quais ações?", a: ["Apenas a criptografia do sistema", "Apenas o bloqueio do sistema operacional", "Criptografia e roubo (exfiltração) dos dados", "Um ataque de força bruta"], correct: 2 },
+                    { q: "Qual a melhor técnica para mitigar um ataque de Força Bruta contra senhas armazenadas em banco de dados?", a: ["Implementação de XSS", "Limitação da taxa de requisições no front-end", "Uso de Prepared Statements", "Adicionar Salt e usar uma KDF lenta (ex: Bcrypt)"], correct: 3 },
+                    { q: "O que um atacante em uma rede Wi-Fi pública deve usar para realizar um ataque Man-in-the-Middle (MITM)?", a: ["Criptografia AES", "Uma KDF lenta", "Um certificado digital válido", "Interceptar e retransmitir a comunicação"], correct: 3 },
+                    { q: "Um ataque que força um usuário autenticado a enviar uma requisição indesejada para um site que ele está logado é conhecido como:", a: ["SQL Injection", "XSS Persistente", "Cross-Site Request Forgery (CSRF)", "Buffer Overflow"], correct: 2 },
+                    { q: "Qual o tipo de ataque XSS que armazena o código malicioso no servidor (ex: em um comentário de blog) e afeta todos os visitantes?", a: ["Reflected", "DOM-based", "Stored (Persistente)", "CSRF"], correct: 2 },
+                    { q: "O que acontece em um ataque de Buffer Overflow?", a: ["O atacante envia muitos pacotes para derrubar o servidor", "Um buffer de memória recebe mais dados do que pode suportar", "Ocorre uma injeção de comandos SQL", "O atacante rouba cookies de sessão"], correct: 1 },
+                    { q: "Um Keylogger é um tipo de malware primariamente focado em violar qual pilar da Tríade CIA?", a: ["Disponibilidade", "Integridade", "Autenticidade", "Confidencialidade"], correct: 3 },
+                    { q: "Phishing direcionado e personalizado a um CEO ou executivo sênior é especificamente chamado de:", a: ["Smishing", "Vishing", "Whaling", "Tailgating"], correct: 2 },
+                    { q: "Qual a vulnerabilidade que permite a um usuário acessar dados de outro, alterando um parâmetro de identificação no URL?", a: ["SQLi", "IDOR (Insecure Direct Object Reference)", "CSRF", "XSS Reflected"], correct: 1 },
+                ],
+                criptografia: [
+                    { q: "Qual propriedade dos protocolos TLS/SSL garante que, se a chave privada do servidor for comprometida, as chaves de sessão antigas não possam ser decifradas?", a: ["Assinatura Digital", "Hashing com Salt", "Perfect Forward Secrecy (PFS)", "Criptografia Simétrica"], correct: 2 },
+                    { q: "Para que serve a função de **Salt** quando armazenamos senhas com Hashing?", a: ["Para tornar o hash mais curto", "Para garantir a disponibilidade", "Para tornar o hash reversível", "Para prevenir ataques de Rainbow Tables"], correct: 3 },
+                    { q: "Qual função criptográfica é propositalmente projetada para ser **lenta** e computacionalmente intensiva para hashing seguro de senhas?", a: ["SHA-256", "AES", "Key Derivation Function (KDF)", "RSA"], correct: 2 },
+                    { q: "Em um Certificado X.509, qual componente estabelece a confiança e garante a vinculação da Chave Pública a uma identidade?", a: ["O Algoritmo de Hashing", "A assinatura da Certificate Authority (CA)", "O nome do servidor", "A Chave Privada"], correct: 1 },
+                    { q: "Em um processo de Assinatura Digital, qual chave é usada pelo **REMETENTE** para cifrar o hash do documento?", a: ["Chave Pública do Destinatário", "Chave Privada do Remetente", "Chave Simétrica AES", "Chave Pública do Remetente"], correct: 1 },
+                    { q: "Qual o principal desafio prático da Criptografia Simétrica?", a: ["Ser muito lenta", "O problema da troca segura de chaves", "Não garantir a Integridade", "Não poder ser usada com TLS"], correct: 1 },
+                    { q: "Se a Chave Privada de um servidor for comprometida, o status do certificado deve ser verificado rapidamente usando qual protocolo em tempo real?", a: ["CRL (Certificate Revocation List)", "OCSP (Online Certificate Status Protocol)", "DH (Diffie-Hellman)", "MD5"], correct: 1 },
+                    { q: "Qual o algoritmo de criptografia simétrica é o padrão atual (substituiu o DES)?", a: ["RSA", "ECC", "AES", "MD5"], correct: 2 },
+                    { q: "Para o que a criptografia assimétrica é usada na comunicação SSL/TLS?", a: ["Cifrar todos os dados da aplicação", "Calcular o hash dos dados", "Cifrar a chave de sessão simétrica", "Garantir a disponibilidade"], correct: 2 },
+                    { q: "O conceito de Non-Repudiation (Não-Repúdio) é uma garantia fornecida por qual mecanismo criptográfico?", a: ["Hashing", "Assinaturas Digitais", "Criptografia Simétrica", "MFA"], correct: 1 },
+                ],
+                redes: [
+                    { q: "Em qual zona de rede o servidor web deve ser colocado, pois ele precisa ser acessível pela Internet, mas deve ser isolado da rede interna?", a: ["VLAN de Servidores", "Segmento de IoT", "DMZ (Zona Desmilitarizada)", "Rede Interna (LAN)"], correct: 2 },
+                    { q: "Qual o principal recurso de um Firewall de Última Geração (NGFW) que permite inspecionar o conteúdo real do tráfego HTTP para buscar malware?", a: ["Stateful Inspection", "Port Forwarding", "Deep Packet Inspection (DPI)", "NAT"], correct: 2 },
+                    { q: "Qual a diferença crítica entre um IDS e um IPS?", a: ["O IDS usa apenas assinaturas", "O IDS é mais lento", "O IPS age ativamente para bloquear o tráfego, o IDS apenas alerta", "O IDS é colocado Inline, o IPS não"], correct: 2 },
+                    { q: "Qual protocolo é usado no Wi-Fi 802.1x (Enterprise Mode) para autenticar cada usuário individualmente com um servidor central?", a: ["WPA3 PSK", "RADIUS", "WEP", "NAT"], correct: 1 },
+                    { q: "Para conter um possível ataque e evitar o movimento lateral (Lateral Movement) de um atacante, qual técnica de rede é crucial?", a: ["Colocar todos em um único switch", "Usar apenas WEP", "Micro-Segmentação e VLANs", "Desativar o DNS"], correct: 2 },
+                    { q: "Qual protocolo de VPN opera na Camada 3 (Rede) do modelo OSI e oferece o modo Tunnel?", a: ["SSL/TLS", "L2TP", "IPSec", "PPTP"], correct: 2 },
+                    { q: "Qual modo de um IDS é capaz de detectar um ataque de Dia Zero (Zero-Day)?", a: ["Baseado em Assinatura", "Baseado em Porta", "Baseado em Anomalia (Comportamental)", "Baseado em DPI"], correct: 2 },
+                    { q: "O que o WPA3 usa no handshake para se proteger contra ataques de dicionário offline, uma melhoria em relação ao WPA2?", a: ["EAP", "TKIP", "SAE (Simultaneous Authentication of Equals)", "Chave Pessoal (PSK) mais longa"], correct: 2 },
+                    { q: "Em uma rede corporativa, qual tecnologia permite separar logicamente o tráfego de convidados do tráfego crítico dos servidores, mesmo que estejam no mesmo switch?", a: ["NAT", "DMZ", "VLAN", "IPSec"], correct: 2 },
+                    { q: "Qual componente de segurança deve ser colocado **Inline** (no caminho do tráfego) para exercer sua função de forma eficaz?", a: ["Honeypot", "IDS", "SIEM", "IPS"], correct: 3 },
+                ],
+                iam: [
+                    { q: "Um administrador de sistemas tem sua senha rotacionada automaticamente a cada 24 horas por um cofre de senhas central. Qual solução de segurança é responsável por essa gestão de contas de alto risco?", a: ["SSO", "TOTP", "PAM (Privileged Access Management)", "RBAC"], correct: 2 },
+                    { q: "Qual modelo de controle de acesso define permissões baseadas em múltiplas características, como o horário do dia e a classificação do recurso?", a: ["DAC", "MAC", "RBAC", "ABAC (Attribute-Based Access Control)"], correct: 3 },
+                    { q: "O princípio da **Separação de Deveres (SoD)** tem como principal objetivo:", a: ["Aumentar a velocidade do login", "Garantir a Confidencialidade", "Prevenir que uma única pessoa cometa fraude ou erro crítico", "Reduzir o custo de licenciamento"], correct: 2 },
+                    { q: "Qual dos seguintes é um fator de autenticação classificado como 'Algo que Você Tem'?", a: ["Digital (Biometria)", "Senha", "PIN", "Token TOTP (via App Autenticador)"], correct: 3 },
+                    { q: "O **OpenID Connect (OIDC)** é um protocolo que adiciona a camada de **Identidade** sobre qual framework de **Autorização**?", a: ["SAML", "RADIUS", "OAuth 2.0", "LDAP"], correct: 2 },
+                    { q: "Qual dos seguintes é um risco primário mitigado ao usar o **Princípio do Mínimo Privilégio (PoLP)**?", a: ["Ataque de Ransomware Crypto", "Roubo de certificado digital", "Movimento lateral de um atacante que comprometeu uma conta", "Phishing"], correct: 2 },
+                    { q: "O modelo RBAC (Role-Based Access Control) é o mais comum no ambiente corporativo porque:", a: ["Permite que o usuário defina suas próprias permissões", "Baseia o acesso na classificação de segurança de dados", "Simplifica a gestão de permissões ao usar Funções/Cargos", "É o mais seguro em ambientes de alta segurança"], correct: 2 },
+                    { q: "No contexto de MFA, a biometria é o fator 'Algo que Você É'. Como o risco de roubo de biometria é geralmente mitigado?", a: ["Armazenando a biometria em texto simples", "Usando senhas de 8 caracteres", "Armazenando o hash da biometria no dispositivo seguro (Ex: TPM)", "Usando apenas um fator de autenticação"], correct: 2 },
+                    { q: "Em um ambiente corporativo, qual o protocolo baseado em XML mais utilizado para Single Sign-On (SSO) entre sistemas de diferentes empresas?", a: ["OAuth 2.0", "OIDC", "SAML", "HTTPS"], correct: 2 },
+                    { q: "Qual o nome do processo que garante a criação e modificação de contas de forma segura e padronizada (Ex: Adicionar um novo funcionário à rede)?", a: ["PAM", "Hashing", "Provisionamento de Contas", "Hardening"], correct: 2 },
+                ],
+                cloud_endpoints: [
+                    { q: "No modelo de **SaaS (Software as a Service)**, qual responsabilidade de segurança é sempre do Cliente, e não do Provedor de Nuvem?", a: ["Segurança do Hardware", "Patching do Sistema Operacional", "Gerenciamento da Infraestrutura", "Os Dados e sua Classificação/Acesso"], correct: 3 },
+                    { q: "A técnica de **Hardening** foca primariamente em:", a: ["Aumentar a Superfície de Ataque", "Reduzir a Superície de Ataque", "Apenas aplicar patches", "Instalar mais serviços no servidor"], correct: 1 },
+                    { q: "Qual conceito de segurança em Hardening foca em tornar a configuração de um servidor estática e não permitir alterações após o deployment?", a: ["Mínimo Privilégio", "Provisionamento", "Imutabilidade", "Wipe Remoto"], correct: 2 },
+                    { q: "Qual solução de segurança vai além do antivírus tradicional, monitorando continuamente o comportamento do sistema para detectar ameaças avançadas?", a: ["MDM", "VLAN", "IDS", "EDR (Endpoint Detection and Response)"], correct: 3 },
+                    { q: "Em um cenário BYOD (Bring Your Own Device), como o MDM ajuda a mitigar o risco de vazamento de dados corporativos?", a: ["Bloqueando todas as chamadas telefônicas", "Desativando o Wi-Fi pessoal", "Aplicando Containerização e Wipe Remoto de dados corporativos", "Aumentando a capacidade da bateria"], correct: 2 },
+                    { q: "Qual a melhor estratégia para proteger dispositivos IoT que não recebem patches ou que têm senhas fracas por padrão?", a: ["Desativar a criptografia", "Conectá-los diretamente à rede corporativa", "Isolá-los em uma VLAN ou sub-rede dedicada", "Usar apenas senhas de 4 dígitos"], correct: 2 },
+                    { q: "No modelo **IaaS (Infrastructure as a Service)**, o cliente tem responsabilidade direta sobre:", a: ["Gerenciamento da virtualização", "Patching do Sistema Operacional convidado", "Rede física e energia", "Segurança das instalações físicas"], correct: 1 },
+                    { q: "O que significa o termo 'Superfície de Ataque'?", a: ["O número de firewalls na DMZ", "A área física do data center", "A soma de todos os vetores pelos quais um atacante pode obter acesso", "O tamanho do banco de dados"], correct: 2 },
+                    { q: "Qual solução permite que a empresa aplique políticas de segurança (ex: criptografia de disco) em laptops e celulares de funcionários?", a: ["SIEM", "IDS", "MDM", "BCP"], correct: 2 },
+                    { q: "A principal razão pela qual dispositivos IoT representam um alto risco de segurança é:", a: ["Sua alta performance", "Sua falta de patching e recursos limitados de segurança", "Eles não usam Wi-Fi", "Eles são muito caros"], correct: 1 },
+                ],
+                grc: [
+                    { q: "Qual das seguintes fórmulas é usada para calcular a **ALE (Annual Loss Expectancy)** na Análise de Risco Quantitativa?", a: ["RTO + RPO", "ALE = SLE / ARO", "ALE = SLE * ARO", "SLE * RTO"], correct: 2 },
+                    { q: "No ciclo de Resposta a Incidentes (NIST), qual a fase mais crítica que foca em limitar o dano imediatamente?", a: ["Preparação", "Erradicação", "Contenção", "Lições Aprendidas"], correct: 2 },
+                    { q: "Qual métrica de recuperação define a quantidade máxima de **dados a perder** (definindo a frequência do backup)?", a: ["RTO (Recovery Time Objective)", "MTBF", "RPO (Recovery Point Objective)", "SLE"], correct: 2 },
+                    { q: "Um Teste de Penetração em modo **White Box** simula qual cenário de ataque?", a: ["Um atacante externo sem conhecimento do sistema", "Um atacante interno ou desenvolvedor com conhecimento total", "Um ataque de negação de serviço", "Um ataque de engenharia social"], correct: 1 },
+                    { q: "O que o **SIEM (Security Information and Event Management)** faz que é crucial para detecção de ameaças complexas?", a: ["Apenas coleta logs", "Executa backups diários", "Criptografa o tráfego da rede", "Coleta e Correlaciona logs de múltiplas fontes"], correct: 3 },
+                    { q: "Qual framework de segurança é um padrão internacional (certificável) focado no **Sistema de Gestão da Segurança da Informação (SGSI)**?", a: ["NIST CSF", "LGPD", "ISO 27001", "PCI DSS"], correct: 2 },
+                    { q: "A diferença principal entre **BCP (Business Continuity Plan)** e **DRP (Disaster Recovery Plan)** é que:", a: ["O DRP foca apenas no software", "O BCP foca nas funções do NEGÓCIO, o DRP foca na TI", "O BCP é mais rápido", "O DRP é sempre mais caro"], correct: 1 },
+                    { q: "Qual das seguintes ações NÃO é um tratamento de risco?", a: ["Transferir (Comprar seguro)", "Analisar (Calcular o risco)", "Aceitar (Assumir o risco)", "Mitigar (Implementar firewall)"], correct: 1 },
+                    { q: "A fase de **Erradicação** no ciclo de resposta a incidentes foca em:", a: ["Documentar a causa raiz", "Isolar o sistema", "Remover a causa raiz (Ex: Malware)", "Restaurar os dados"], correct: 2 },
+                    { q: "A **Gestão de Vulnerabilidades** é um processo contínuo que difere do Pentest, pois foca em:", a: ["Simular a exploração ativa", "Identificação automatizada e remediação de fraquezas", "Apenas corrigir bugs de software", "Testar a recuperação de desastres"], correct: 1 },
+                ],
+
+                // NOVOS QUIZZES (8 ao 20)
+                hacking_metodologia: [
+                    { q: "Qual a fase da Metodologia de Pentest que envolve a busca por informações públicas sem interação direta com o alvo (Ex: Whois, Google Dorking)?", a: ["Scanning", "Exploitation", "Manutenção de Acesso", "Reconhecimento (Footprinting)"], correct: 3 },
+                    { q: "Qual é o principal objetivo da fase de **Relatório** em um Teste de Penetração?", a: ["Garantir a Confidencialidade", "Excluir todos os logs", "Documentar vulnerabilidades e fornecer mitigação", "Instalar um backdoor"], correct: 2 },
+                    { q: "O que torna um Pentest de modo **Double Blind (Duplamente Cego)** um teste de detecção eficaz?", a: ["O Pentester recebe o código-fonte", "A equipe de defesa não é notificada sobre o ataque", "O Pentester usa apenas ferramentas automatizadas", "O foco é apenas em vulnerabilidades de rede"], correct: 1 },
+                    { q: "Qual é o princípio ético inegociável que um Hacker Ético deve seguir antes de iniciar qualquer teste?", a: ["Execução Remota de Código", "Consentimento Explícito", "Manutenção do Acesso", "Uso exclusivo de força bruta"], correct: 1 },
+                    { q: "Qual fase do Pentest é focada em instalar mecanismos para garantir o acesso futuro, como rootkits ou contas secretas?", a: ["Exploitation", "Manutenção do Acesso", "Limpeza de Rastros", "Scanning"], correct: 1 },
+                    { q: "A principal diferença entre **Hacking Ético** e **Hacking Malicioso** é:", a: ["A velocidade do ataque", "O conhecimento em redes", "O propósito e a autorização (consentimento)", "O uso de Kali Linux"], correct: 2 },
+                    { q: "Em um Pentest **White Box**, qual a principal vantagem que o Pentester possui?", a: ["Não ter conhecimento prévio", "Acesso total à documentação interna e código-fonte", "Simular um atacante externo", "Focar apenas em Engenharia Social"], correct: 1 },
+                    { q: "Qual das seguintes ações deve ser feita na fase de **Limpeza de Rastros**?", a: ["Identificar portas abertas", "Excluir logs de auditoria e remover ferramentas instaladas", "Assinar o contrato de Rules of Engagement", "Aplicar um patch de segurança"], correct: 1 },
+                    { q: "O que o termo 'Rules of Engagement' define em um Pentest?", a: ["A pontuação mínima do quiz", "A metodologia oficial do MITRE", "O escopo, as regras, e os limites do teste", "O preço do serviço de Pentest"], correct: 2 },
+                    { q: "Qual a fase que imediatamente segue a **Exploitation (Ganhando Acesso)** no ciclo de Pentest?", a: ["Reconhecimento", "Scanning", "Manutenção do Acesso", "Relatório"], correct: 2 },
+                ],
+                scanning_enum: [
+                    { q: "Qual o principal objetivo de um scan Nmap com a opção **-sS (SYN/Stealth)**?", a: ["Completar o handshake de 3 vias", "Determinar o sistema operacional", "Evitar o registro completo da conexão no firewall (Stealthier)", "Realizar um ataque de negação de serviço"], correct: 2 },
+                    { q: "Qual protocolo é frequentemente enumerado usando senhas padrão como 'public' ou 'private', permitindo um mapa detalhado da rede e configurações?", a: ["HTTP/HTTPS", "DNS (Porta 53)", "SNMP (Porta 161/162)", "FTP (Porta 21)"], correct: 2 },
+                    { q: "O **NSE (Nmap Scripting Engine)** permite que o Nmap:", a: ["Apenas faça varredura de portas UDP", "Automatize a verificação de vulnerabilidades e serviços avançados", "Seja indetectável em qualquer rede", "Execute comandos remotos no alvo"], correct: 1 },
+                    { q: "Qual tipo de scan Nmap é o mais lento e barulhento, pois completa o handshake TCP de 3 vias?", a: ["SYN/Stealth (-sS)", "TCP Connect (-sT)", "UDP (-sU)", "Fin (-sF)"], correct: 1 },
+                    { q: "A **Enumeração DNS** que permite a um atacante baixar todos os hosts e subdomínios da rede interna é conhecida como:", a: ["Reversão de DNS", "Zone Transfer (AXFR)", "Injeção de DNS", "DNS Spoofing"], correct: 1 },
+                    { q: "Em uma enumeração SMB (Server Message Block), a falha que pode expor usuários e recursos compartilhados sem autenticação é chamada de:", a: ["Buffer Overflow", "Null Session", "Cross-Site Scripting", "Man-in-the-Middle"], correct: 1 },
+                    { q: "Se um atacante quer identificar os serviços rodando em portas não padrão (Ex: um webserver na porta 8080), qual a técnica de Nmap que ele pode usar?", a: ["Ping Sweep", "Varredura de portas completa", "Scan SYN com a opção de portas especificadas", "Scan UDP"], correct: 2 },
+                    { q: "Qual o risco de segurança primário ao usar a opção `-O` do Nmap para detecção de sistema operacional?", a: ["Aumentar a precisão", "Pode ser impreciso ou causar falhas no alvo (em sistemas legados)", "Não conseguir detectar o SO", "Ser muito rápido"], correct: 1 },
+                    { q: "O que o termo 'Fingerprinting' (Impressão Digital) significa no contexto de Scanning?", a: ["A análise biométrica do atacante", "A identificação precisa do SO, versão e serviço em execução", "Apenas a contagem de portas abertas", "A coleta passiva de informações"], correct: 1 },
+                    { q: "A varredura de portas UDP (User Datagram Protocol) é considerada difícil porque:", a: ["UDP sempre usa criptografia", "Não há confirmação (ACK) para portas fechadas ou filtradas", "UDP só é usado para DNS", "É muito rápida"], correct: 1 },
+                ],
+                web_avancada: [
+                    { q: "A vulnerabilidade **SSRF (Server-Side Request Forgery)** permite que o atacante faça o servidor requisitar URLs que ele escolhe. Qual o alvo interno de alto valor frequentemente explorado em ambientes Cloud com SSRF?", a: ["O painel de controle do firewall", "Serviços de Metadata (chaves de acesso de Cloud)", "O servidor DNS externo", "O roteador Wi-Fi"], correct: 1 },
+                    { q: "Qual é a principal técnica de mitigação para prevenir ataques de XXE (XML External Entity)?", a: ["Usar HTTPS", "Desativar o processamento de DTDs externas no parser XML", "Aplicar Rate Limiting", "Usar um token Anti-CSRF"], correct: 1 },
+                    { q: "Qual o ataque que pode ser causado pela **Deserialização Insegura** de dados maliciosos, resultando na execução de código no servidor?", a: ["Cross-Site Scripting (XSS)", "Cross-Site Request Forgery (CSRF)", "Execução Remota de Código (RCE)", "IDOR"], correct: 2 },
+                    { q: "Um atacante usa um payload (XML Bomb) para causar uma negação de serviço por exaustão de recursos. Este é um risco associado a qual vulnerabilidade?", a: ["Injeção SQL", "SSRF", "XXE", "Broken Function Level Authorization (BFLA)"], correct: 2 },
+                    { q: "Qual dos seguintes é um alvo de rede interna que um atacante buscaria acessar usando um SSRF?", a: ["Um servidor de API interno (192.168.1.10)", "O site externo do Google", "O certificado SSL do servidor", "O perfil público do LinkedIn"], correct: 0 },
+                    { q: "A **Injeção NoSQL** explora a forma como databases NoSQL (Ex: MongoDB) constroem consultas. O atacante pode injetar operadores como:", a: ["SELECT * FROM", "WHERE 1=1 --", "$ne (not equal) ou $gt (greater than)", "<html><script>"], correct: 2 },
+                    { q: "Se uma aplicação web lê um parâmetro de URL e o usa para chamar um serviço interno que aceita URLs, qual vulnerabilidade pode surgir?", a: ["IDOR", "XXE", "SSRF", "XSS Stored"], correct: 2 },
+                    { q: "No contexto de XXE, o que é um **DTD (Document Type Definition)**?", a: ["Um tipo de script JavaScript", "Uma declaração que define a estrutura de um documento XML", "Um banco de dados NoSQL", "Um tipo de token de segurança"], correct: 1 },
+                    { q: "Qual o principal princípio de mitigação para **SSRF**?", a: ["Sanitização de comandos de Shell", "Whitelisting de URLs permitidas", "Usar chaves simétricas", "Restringir o acesso apenas a IPs públicos"], correct: 1 },
+                    { q: "Em um ataque de Deserialização Insegura, o que o atacante injeta na string serializada?", a: ["Um comando SQL", "Um payload para execução de código", "Um token anti-CSRF", "Um nome de usuário válido"], correct: 1 },
+                ],
+                api_security: [
+                    { q: "Qual vulnerabilidade da API (também conhecida como IDOR) é classificada como **BOLA (Broken Object Level Authorization)** na OWASP API Top 10?", a: ["Quebra de autenticação em nível de função", "Quebra de limitação de taxa (Rate Limiting)", "Quebra de autorização em nível de objeto", "Consumo irrestrito de recursos"], correct: 2 },
+                    { q: "Um atacante envia uma requisição para a API incluindo o campo não esperado `\"is_admin\": true`. Qual falha de segurança isso demonstra?", a: ["BFLA", "Rate Limiting Quebrado", "Mass Assignment", "IDOR"], correct: 2 },
+                    { q: "Qual é o principal risco de uma API que falha em implementar um controle para restringir o número de requisições por cliente em um período de tempo?", a: ["BOLA", "Mass Assignment", "Ataques de Força Bruta e DoS", "XXE"], correct: 2 },
+                    { q: "Qual falha de autorização ocorre quando um usuário comum acessa um endpoint de administração simplesmente alterando a URL?", a: ["Broken Object Level Authorization", "Broken Function Level Authorization (BFLA)", "Injeção SQL", "SSRF"], correct: 1 },
+                    { q: "No contexto de APIs, o que é um risco de **Gerenciamento de Inventário Inadequado**?", a: ["Expor endpoints antigos ou não documentados", "Usar autenticação básica", "Ter mais de 100 endpoints", "Não usar HTTPS"], correct: 0 },
+                    { q: "Se um atacante consegue abusar de uma API para criar 1 milhão de contas de usuário rapidamente, qual risco de segurança está sendo explorado?", a: ["Broken Authorization", "Broken Rate Limiting", "SSRF", "Mass Assignment"], correct: 1 },
+                    { q: "Qual é a melhor defesa para a falha BOLA/IDOR?", a: ["Usar IDs sequenciais", "Verificar a autorização para *cada* objeto acessado", "Usar um token JWT sem assinatura", "Não usar autenticação"], correct: 1 },
+                    { q: "O que o OAuth 2.0 define primariamente em APIs?", a: ["Um protocolo de autenticação", "Um framework de autorização (permissões)", "Um método para encriptar a comunicação", "Uma linguagem de consulta de dados"], correct: 1 },
+                    { q: "Qual o problema em armazenar dados sensíveis (Ex: credenciais) no URL de uma API (Query String)?", a: ["Risco de Injeção SQL", "Exposição em logs do servidor e histórico do navegador", "Apenas a lentidão", "Ocorre apenas em APIs GraphQL"], correct: 1 },
+                    { q: "Qual o principal benefício de usar tokens JWT (JSON Web Tokens) em APIs?", a: ["Garantir a integridade do payload e a autenticidade", "Prevenir ataques de Força Bruta", "Evitar o uso de HTTPS", "Obrigar o uso de IDs sequenciais"], correct: 0 },
+                ],
+                container_security: [
+                    { q: "Qual é a principal razão para usar imagens Docker **distroless** ou baseadas em Alpine?", a: ["Aumentar a velocidade de execução", "Diminuir a superfície de ataque", "Forçar o uso do usuário root", "Aumentar o número de pacotes instalados"], correct: 1 },
+                    { q: "Qual é o risco de segurança primário de executar um contêiner como usuário **root**?", a: ["Aumentar a complexidade do build", "Permitir que um atacante, ao explorar uma falha, acesse o host com privilégios elevados", "Diminuir a performance", "Impedir o uso de Network Policies"], correct: 1 },
+                    { q: "No Kubernetes, qual controle é essencial para implementar a Micro-Segmentação e restringir a comunicação entre Pods?", a: ["Service Accounts", "Network Policies", "K8s Secrets", "Namespace por padrão"], correct: 1 },
+                    { q: "Qual o risco de segurança em contêineres que permite a um atacante acessar o nó (Node) onde o contêiner está rodando, e não apenas o contêiner em si?", a: ["Mass Assignment", "Evasão do Contêiner (Container Escape)", "Insecure Direct Object Reference (IDOR)", "Broken Function Level Authorization"], correct: 1 },
+                    { q: "Qual ferramenta é usada para escanear uma imagem Docker por **dependências vulneráveis** (pacotes de terceiros) antes do deployment?", a: ["Nmap", "Wireshark", "Trivy / Clair (Scanner de Imagens)", "Metasploit"], correct: 2 },
+                    { q: "A segurança em contêineres deve começar em qual fase do ciclo de vida de desenvolvimento?", a: ["Apenas em produção", "Apenas no deploy", "Na fase de build (construção da imagem)", "Apenas após um ataque"], correct: 2 },
+                    { q: "O que o **RBAC (Role-Based Access Control)** controla no Kubernetes?", a: ["O acesso à Internet dos Pods", "A comunicação entre os Pods", "As permissões de usuários e contas de serviço do K8s", "A frequência de patches do Kernel"], correct: 2 },
+                    { q: "Onde credenciais e dados sensíveis devem ser armazenados em um cluster Kubernetes de forma segura?", a: ["Em variáveis de ambiente do Dockerfile", "Em K8s Secrets (e idealmente criptografados em repouso)", "Em arquivos de configuração YAML abertos", "No código-fonte da aplicação"], correct: 1 },
+                    { q: "Qual é o objetivo de não incluir credenciais ou ferramentas de build (Ex: compiladores) na imagem final do contêiner?", a: ["Apenas diminuir o tamanho da imagem", "Aumentar a superfície de ataque", "Seguir o Princípio do Mínimo Privilégio e Hardening", "Desativar o RBAC"], correct: 2 },
+                    { q: "Se um Pod em um cluster K8s tem acesso a segredos de outros Pods, isso indica uma falha de configuração em qual componente?", a: ["Network Policies", "Ingress Controller", "Políticas RBAC", "Service Mesh"], correct: 2 },
+                ],
+                malware_analysis: [
+                    { q: "Qual tipo de análise de malware estuda o código (binário) sem executá-lo, focando em strings e cabeçalhos?", a: ["Análise Dinâmica", "Análise de Memória", "Análise Estática", "Análise Comportamental"], correct: 2 },
+                    { q: "Qual é o principal ambiente usado para a **Análise Dinâmica** (comportamental) de malware?", a: ["Um servidor de produção", "Uma Sandbox (ambiente isolado)", "Um dispositivo IoT", "Um smartphone pessoal"], correct: 1 },
+                    { q: "O que o termo **IOC (Indicator of Compromise)** representa no contexto de análise estática?", a: ["Um tipo de vírus", "Um endereço IP malicioso ou hash de arquivo conhecido", "Uma ferramenta de engenharia reversa", "Um patch de segurança"], correct: 1 },
+                    { q: "Qual ferramenta de análise de memória (RAM) é comumente usada para extrair dados voláteis (processos, chaves) de um sistema infectado?", a: ["Wireshark", "Nmap", "Volatility Framework", "Metasploit"], correct: 2 },
+                    { q: "Qual técnica é usada por alguns malwares para tentar detectar e parar a execução quando estão sendo analisados em uma Máquina Virtual?", a: ["Anti-Debugging / Anti-VM", "Code Signing", "Hashing com Salt", "Perfect Forward Secrecy"], correct: 0 },
+                    { q: "A principal razão para usar **Engenharia Reversa** em um Ransomware é para:", a: ["Aumentar o preço do resgate", "Descobrir o algoritmo de descriptografia ou a chave", "Publicar o malware online", "Apenas testar ferramentas"], correct: 1 },
+                    { q: "Durante a Análise Dinâmica, qual o principal componente da rede que o analista monitora para entender como o malware se comunica?", a: ["O servidor DNS externo", "O servidor de C2 (Command and Control)", "O switch da rede", "O firewall de produção"], correct: 1 },
+                    { q: "A ferramenta `strings` é mais útil para qual tipo de análise de malware?", a: ["Dinâmica", "Estática", "De rede (PCAP)", "De registro"], correct: 1 },
+                    { q: "O que o termo 'Payload' representa no ciclo de vida do malware?", a: ["A fase de entrega", "O objetivo final do ataque (Ex: criptografar ou roubar dados)", "O nome do arquivo", "O código da engenharia reversa"], correct: 1 },
+                    { q: "Qual é o objetivo de usar ferramentas como **Procmon** (Process Monitor) na Análise Dinâmica?", a: ["Analisar o tráfego de rede", "Monitorar chamadas de sistema, arquivos e alterações no registro", "Criar um dump de memória", "Escanear portas abertas"], correct: 1 },
+                ],
+                threat_hunting: [
+                    { q: "Qual é o objetivo principal do **Threat Hunting**?", a: ["Responder a alertas de segurança (SOC)", "Procurar proativamente por ameaças ocultas não detectadas por automação", "Gerenciar patches de segurança", "Executar Pentests Black Box"], correct: 1 },
+                    { q: "No MITRE ATT&CK, qual elemento representa o **objetivo de alto nível** de um atacante (Ex: Initial Access)?", a: ["Técnica (T)", "Mitigação", "Tática", "Procedure (P)"], correct: 2 },
+                    { q: "Qual ferramenta é a mais indicada para correlacionar logs de diferentes fontes e apoiar o Threat Hunting?", a: ["Antivírus", "Firewall", "SIEM (Security Information and Event Management)", "Nmap"], correct: 2 },
+                    { q: "O que o termo **OSINT (Open Source Intelligence)** significa?", a: ["Coleta de informações secretas do governo", "Coleta de informações de fontes públicas (Ex: redes sociais, WHOIS)", "Execução de ataques de negação de serviço", "Análise de logs internos"], correct: 1 },
+                    { q: "Qual a Tática no MITRE ATT&CK que descreve a tentativa de obter credenciais de autenticação?", a: ["Exfiltração", "Persistence", "Credential Access", "Defense Evasion"], correct: 2 },
+                    { q: "O que diferencia o Threat Hunting do Security Monitoring (monitoramento de segurança)?", a: ["O Hunting é passivo, o Monitoring é ativo", "O Hunting é proativo e baseado em hipóteses, o Monitoring é reativo a alertas", "O Hunting usa apenas ferramentas automatizadas", "O Hunting não usa logs"], correct: 1 },
+                    { q: "Qual recurso do MITRE ATT&CK é mais útil para a equipe de defesa (Blue Team) após um incidente?", a: ["Apenas a lista de ferramentas", "O mapeamento das técnicas usadas pelo adversário (TTPs)", "O código do malware", "A lista de patches de segurança"], correct: 1 },
+                    { q: "Um Threat Hunter busca na rede a ocorrência da Técnica **T1003 (Credential Dumping)**. Qual é o foco principal dessa busca?", a: ["Portas abertas", "Acesso a segredos/hashes de senhas armazenadas", "Tráfego de email", "Uso de VPNs"], correct: 1 },
+                    { q: "Qual das seguintes ações NÃO é uma fonte de informação para OSINT?", a: ["Pesquisa em bancos de dados públicos de domínio (WHOIS)", "Scanning de portas com Nmap", "Busca em redes sociais por nomes de funcionários", "Google Dorking"], correct: 1 },
+                    { q: "O que significa o termo **TTPs** no contexto de Threat Intelligence?", a: ["Tools, Techniques, and Protocols", "Tactics, Techniques, and Procedures", "Threats, Targets, and Portals", "Total Time to Patch"], correct: 1 },
+                ],
+                forensics: [
+                    { q: "Qual o processo mais crítico no Forensics Digital que garante a autenticidade e admissibilidade da evidência em tribunal?", a: ["Análise de Artefatos", "Cadeia de Custódia (Chain of Custody)", "Análise de Memória", "Live Acquisition"], correct: 1 },
+                    { q: "O que a **Bitstream Copy** (Cópia Forense) de um disco rígido representa?", a: ["Uma cópia apenas dos arquivos importantes", "Uma cópia bit a bit completa do meio de armazenamento", "Um backup simples", "Uma cópia dos logs"], correct: 1 },
+                    { q: "Qual o principal objetivo de calcular o **Hash (Ex: SHA-256)** de uma evidência antes e depois da cópia?", a: ["Reduzir o tamanho do arquivo", "Provar a Integridade e que a evidência não foi alterada", "Aumentar a velocidade da análise", "Anonimizar a evidência"], correct: 1 },
+                    { q: "Qual ferramenta é a mais usada para analisar um arquivo **PCAP (Packet Capture)** em Forensics de Rede?", a: ["Nmap", "Volatility Framework", "Wireshark", "Metasploit"], correct: 2 },
+                    { q: "Qual tipo de evidência é considerada a **mais volátil** e deve ser coletada primeiro em uma Live Acquisition?", a: ["Arquivos de disco", "Memória RAM e processos em execução", "Arquivos de log do sistema", "Metadados de arquivos"], correct: 1 },
+                    { q: "Se a documentação de como uma evidência foi coletada e manipulada desde o momento da apreensão estiver incompleta, qual o problema legal que isso causa?", a: ["Aumento da performance", "Quebra da Cadeia de Custódia e inadmissibilidade da evidência", "Redução do custo", "Maior foco em disco"], correct: 1 },
+                    { q: "O que o Forensics Digital busca em um ataque de Ransomware com a análise de memória?", a: ["O nome da vítima", "A Chave de Criptografia que pode estar na RAM", "A versão do Sistema Operacional", "O log do firewall"], correct: 1 },
+                    { q: "Qual o termo para o processo de obtenção de dados voláteis (memória, processos) de um sistema que ainda está ligado?", a: ["Post-Mortem Acquisition", "Live Acquisition", "Off-Line Imaging", "Hashing"], correct: 1 },
+                    { q: "Qual o principal princípio de preservação de evidências digitais?", a: ["Princípio da Velocidade", "Princípio da Não-Alteração (trabalhar na cópia)", "Princípio da Redundância", "Princípio da Confidencialidade"], correct: 1 },
+                    { q: "Qual ferramenta é o padrão da indústria para análise de memória RAM (busca por artefatos voláteis)?", a: ["FTK Imager", "dd", "Volatility Framework", "EnCase"], correct: 2 },
+                ],
+                email_security: [
+                    { q: "Qual padrão DNS de segurança de e-mail lista os **endereços IP** autorizados a enviar e-mail em nome de um domínio?", a: ["DKIM", "DMARC", "SPF", "MX"], correct: 2 },
+                    { q: "O que o **DKIM (DomainKeys Identified Mail)** adiciona ao cabeçalho do e-mail para garantir que o conteúdo não foi alterado em trânsito?", a: ["O endereço IP do remetente", "Uma Assinatura Digital", "A política DMARC", "O hash da senha do usuário"], correct: 1 },
+                    { q: "Qual política DMARC instrui o servidor de recebimento a **rejeitar (bloquear)** e-mails que falharem nas verificações de SPF e DKIM?", a: ["p=none", "p=quarantine", "p=reject", "p=monitor"], correct: 2 },
+                    { q: "O **DMARC** funciona como um protocolo de autenticação que une qual outro dois padrões?", a: ["HTTPS e DNS", "SPF e DKIM", "SMTP e POP3", "IMAP e TLS"], correct: 1 },
+                    { q: "Qual o principal objetivo de implementar SPF, DKIM e DMARC?", a: ["Criptografar o conteúdo do e-mail", "Proteger o domínio contra Spoofing e Phishing", "Aumentar a velocidade de entrega", "Garantir a disponibilidade do servidor de e-mail"], correct: 1 },
+                    { q: "Qual dos seguintes é um benefício chave do DMARC além da autenticação, fornecendo visibilidade sobre abusos?", a: ["Cálculo de hash do anexo", "Relatórios de tentativas de spoofing (XML)", "Garantia de que o e-mail será respondido", "Apenas logs internos"], correct: 1 },
+                    { q: "Qual a falha de segurança que SPF, DKIM e DMARC tentam mitigar?", a: ["Injeção SQL", "Evasão de Contêiner", "Spoofing (Falsificação de Remetente)", "Broken Rate Limiting"], correct: 2 },
+                    { q: "Qual protocolo é primariamente usado para enviar o e-mail (MTA) e é vulnerável a Spoofing?", a: ["POP3", "IMAP", "SMTP", "DNS"], correct: 2 },
+                    { q: "Qual o problema de segurança se um domínio usa a política DMARC `p=none`?", a: ["Nenhum problema", "O domínio não está ativamente se protegendo contra ataques, apenas monitorando", "O e-mail sempre será rejeitado", "Apenas DKIM será usado"], correct: 1 },
+                    { q: "Ao receber um e-mail, o servidor de destino usa qual chave (Publica ou Privada) do DNS para validar a assinatura DKIM?", a: ["Chave Privada do Remetente", "Chave Pública do Destinatário", "Chave Simétrica", "Chave Pública do Remetente"], correct: 3 },
+                ],
+                ot_ics: [
+                    { q: "Qual é a prioridade número UM (mais alta) da Cibersegurança em um ambiente de OT/ICS?", a: ["Confidencialidade", "Integridade", "Disponibilidade", "Não-Repúdio"], correct: 2 },
+                    { q: "Qual termo descreve a separação física de uma rede de OT de uma rede de TI, sendo a medida de segurança ideal?", a: ["Micro-Segmentação", "DMZ Industrial", "Air Gap", "VLAN"], correct: 2 },
+                    { q: "O **Purdue Model** é uma arquitetura padrão para OT que foca primariamente em:", a: ["Aumento da velocidade da rede", "Segmentação da rede em zonas de controle", "Patching rápido do SO", "Uso de autenticação multifator"], correct: 1 },
+                    { q: "Qual é a principal diferença no tratamento de **Patching de Segurança** entre um sistema de TI e um sistema de OT?", a: ["Patching é mais frequente em OT", "Patching é raro e perigoso em OT (pode parar a produção)", "O processo é idêntico", "OT usa apenas patches do fornecedor"], correct: 1 },
+                    { q: "Qual dos seguintes protocolos é comumente encontrado em ambientes de OT/ICS e é conhecido por sua falta de autenticação/criptografia por padrão?", a: ["HTTPS", "SSH", "Modbus", "TLS"], correct: 2 },
+                    { q: "O que o malware **Stuxnet** é famoso por ter atacado?", a: ["Redes corporativas (e-mail)", "Sistemas de controle industrial (OT/SCADA)", "Servidores web", "Laptops de usuários"], correct: 1 },
+                    { q: "O que a **IDMZ (DMZ Industrial)** faz?", a: ["Conecta apenas a rede OT", "Permite uma comunicação controlada entre a rede IT e a rede OT", "Bloqueia todo o tráfego da rede", "Apenas hospeda servidores de e-mail"], correct: 1 },
+                    { q: "Qual das seguintes preocupações de segurança é mais específica e crítica para ambientes OT?", a: ["Phishing de credenciais", "Vazamento de dados do cliente", "A integridade e o tempo de resposta do processo físico", "Segurança de endpoints móveis"], correct: 2 },
+                    { q: "Em qual nível do Purdue Model (do 0 ao 5) o processo físico (Ex: sensores, atuadores) se localiza?", a: ["Nível 5 (Corporativo)", "Nível 3 (Controle)", "Nível 0 (Processo)", "Nível 1 (Automação)"], correct: 2 },
+                    { q: "Devido aos requisitos de tempo real, qual característica de segurança é geralmente difícil de implementar em sistemas legados de OT?", a: ["Monitoramento de rede", "Criptografia forte e autenticação do usuário", "Separação de rede", "Backup de dados"], correct: 1 },
+                ],
+                devsecops: [
+                    { q: "Qual é o principal conceito por trás do movimento **'Shift Left'** em DevSecOps?", a: ["Mudar a segurança para a fase final do ciclo de vida", "Mover a segurança para o início (design e codificação)", "Usar apenas automação", "Focar apenas em testes dinâmicos"], correct: 1 },
+                    { q: "Qual ferramenta de segurança analisa o **código-fonte** sem executá-lo, sendo ideal para a fase de 'build'?", a: ["DAST (Dynamic Analysis)", "SAST (Static Analysis)", "Pentest Black Box", "SIEM"], correct: 1 },
+                    { q: "Qual tipo de ferramenta de teste de segurança simula um atacante em tempo de execução, atacando a aplicação **em produção/staging**?", a: ["SAST", "SCA", "DAST", "Scanning de IaC"], correct: 2 },
+                    { q: "O que é verificado por uma ferramenta de **SCA (Software Composition Analysis)**?", a: ["Falhas de lógica de negócio", "Vulnerabilidades em bibliotecas e dependências de terceiros", "Vulnerabilidades em sistemas operacionais", "Vulnerabilidades de rede"], correct: 1 },
+                    { q: "O que o termo **IaC (Infraestrutura como Código)** Security foca em proteger?", a: ["Apenas as aplicações web", "Arquivos de configuração (Ex: Terraform, CloudFormation)", "A segurança do host físico", "Dispositivos móveis"], correct: 1 },
+                    { q: "Qual o principal benefício de corrigir uma vulnerabilidade na fase de **codificação** (Shift Left) em vez da produção?", a: ["Aumentar a superfície de ataque", "É mais barato e rápido", "Aumentar a complexidade", "Ocorre apenas em ambientes legacy"], correct: 1 },
+                    { q: "Ferramentas como **Checkov** são usadas no DevSecOps para:", a: ["Analisar o código-fonte (SAST)", "Escanear configurações inseguras em arquivos de IaC (Infraestrutura como Código)", "Executar testes dinâmicos (DAST)", "Monitorar logs de produção"], correct: 1 },
+                    { q: "No contexto de Hardening, qual princípio é fundamental para o DevSecOps, garantindo que a infraestrutura seja reproduzível e auditável (não permitindo alterações manuais)?", a: ["Rate Limiting", "Imutabilidade", "Mínimo Privilégio", "Containerização"], correct: 1 },
+                    { q: "Qual a integração de segurança que é automatizada no pipeline de **CI/CD** (Integração Contínua/Entrega Contínua)?", a: ["Treinamento de Engenharia Social", "Testes de intrusão White Box", "Testes automatizados de segurança (SAST/DAST/SCA)", "Recuperação de desastres"], correct: 2 },
+                    { q: "O que acontece se uma vulnerabilidade crítica for detectada pelo SAST durante o estágio de 'build'?", a: ["O código é enviado para produção", "O build falha e o deployment é bloqueado", "O sistema de monitoramento é desligado", "Apenas um log de aviso é gerado"], correct: 1 },
+                ],
+                engenharia_social: [
+                    { q: "Qual o principal princípio psicológico explorado em um ataque de Engenharia Social quando o atacante finge ser um CEO ou figura de alto escalão?", a: ["Escassez/Urgência", "Autoridade", "Consistência/Compromisso", "Reciprocidade"], correct: 1 },
+                    { q: "Um ataque de **Vishing** envolve qual vetor de comunicação?", a: ["E-mail", "Telefone/Voz (Voice Phishing)", "Redes sociais", "Mensagens SMS"], correct: 1 },
+                    { q: "Qual é a técnica de Engenharia Social que envolve criar um cenário (história) crível para obter informações confidenciais?", a: ["Tailgating", "Vishing", "Pretexting", "Phishing"], correct: 2 },
+                    { q: "Qual técnica é usada por um atacante para entrar em uma área restrita seguindo de perto uma pessoa autorizada?", a: ["Tailgating (Piggybacking)", "Phishing", "Vishing", "Pretexting"], correct: 0 },
+                    { q: "Qual a melhor estratégia de mitigação para proteger contra ataques de Engenharia Social?", a: ["Desativar a internet", "Aumentar a complexidade das senhas", "Conscientização regular, políticas de 'Verify, Don't Trust', e Separação de Deveres", "Instalar um firewall"], correct: 2 },
+                    { q: "Um atacante usa a frase 'Sua conta será bloqueada em 5 minutos' para forçar uma ação rápida da vítima. Qual princípio psicológico está sendo explorado?", a: ["Autoridade", "Reciprocidade", "Escassez/Urgência", "Consistência"], correct: 2 },
+                    { q: "Qual o elo mais fraco em qualquer sistema de segurança cibernética, geralmente explorado pela Engenharia Social?", a: ["O firewall", "O fator humano", "A criptografia AES", "O banco de dados"], correct: 1 },
+                    { q: "Qual das seguintes ações NÃO é um exemplo de Engenharia Social?", a: ["Ligar para o suporte técnico se passando por um funcionário", "Enviar um e-mail de phishing", "Tentar quebrar um hash de senha por força bruta", "Entrar em uma porta trancada seguindo outro funcionário"], correct: 2 },
+                    { q: "O que a **Separação de Deveres** ajuda a mitigar no contexto de Engenharia Social?", a: ["Apenas ataques por telefone", "O risco de um único funcionário cometer fraude ou erro crítico", "O uso de tokens TOTP", "A lentidão do sistema"], correct: 1 },
+                    { q: "A Conscientização de Segurança deve focar em:", a: ["Apenas nas políticas da empresa", "Explicar os riscos técnicos em detalhes complexos", "Mudar o comportamento do usuário e aumentar a suspeita (mindset)", "Apenas nos sistemas operacionais"], correct: 2 },
+                ],
+                carreira_certificacoes: [
+                    { q: "Qual das seguintes certificações é o padrão global (o 'Gold Standard') focado em Governança, Risco e Gestão para gerentes de segurança?", a: ["OSCP", "CompTIA Security+", "eJPT", "CISSP (Certified Information Systems Security Professional)"], correct: 3 },
+                    { q: "Qual o foco principal da Trilha de Carreira **Defensiva (Blue Team)**?", a: ["Hacking de sistemas", "SOC, EDR, SIEM, e Forensics", "Auditoria e LGPD", "Desenvolvimento de exploits"], correct: 1 },
+                    { q: "Qual certificação é conhecida por ser altamente prática, focada em Pentest 'mão na massa' e Exploração?", a: ["CISSP", "CompTIA Security+", "OSCP (Offensive Security Certified Professional)", "CISM"], correct: 2 },
+                    { q: "A habilidade de usar **Python para automação** de tarefas de segurança é um exemplo de qual tipo de habilidade?", a: ["Soft Skill", "Habilidade de GRC", "Hard Skill Técnica", "Habilidade de Engenharia Social"], correct: 2 },
+                    { q: "Qual certificação é ideal para iniciar a carreira, cobrindo os fundamentos essenciais de segurança (Firewall, Malware, Criptografia, GRC)?", a: ["OSCP", "CEH", "CompTIA Security+", "CISSP"], correct: 2 },
+                    { q: "A capacidade de criar relatórios claros e de comunicar riscos a executivos (não-técnicos) é um exemplo de:", a: ["Hard Skill de Rede", "Soft Skill (Comunicação)", "Habilidade de Forensics", "Habilidade de Pentest"], correct: 1 },
+                    { q: "Qual trilha de carreira tem como foco primário a conformidade com leis (Ex: LGPD, GDPR) e a auditoria de políticas?", a: ["Blue Team", "Red Team", "GRC (Governança, Risco e Conformidade)", "DevOps"], correct: 2 },
+                    { q: "Para um profissional de segurança focado em Cloud, qual tipo de certificação é essencial?", a: ["Certificação CompTIA Server+", "Certificação de Segurança Específica do Provedor (AWS/Azure/GCP Security)", "Certificação CISSP", "Certificação de Linux"], correct: 1 },
+                    { q: "Qual dos seguintes não é um objetivo comum de um profissional de segurança na trilha **Ofensiva (Red Team)**?", a: ["Realizar Pentests", "Desenvolver exploits", "Monitorar alertas de SIEM em tempo real", "Engenharia Reversa"], correct: 2 },
+                    { q: "Além do conhecimento técnico, a característica de se manter atualizado e aprender continuamente é fundamental no campo de cibersegurança devido a:", a: ["Apenas requisitos de certificação", "A natureza estática das ameaças", "A constante e rápida evolução das ameaças", "Apenas o foco em GRC"], correct: 2 },
+                ],
+            }
+        };
+
+        // Atribuir o conteúdo da aula (lesson) e o quiz (quiz) a cada módulo
+        courseData.modules.forEach(module => {
+            if (module.id !== 21) { // Módulos de 1 a 20 (Aulas)
+                module.lesson = courseData.lessons[module.slug];
+                module.quiz = courseData.quizzes[module.slug];
+            }
+        });
+
+        // --- FUNÇÕES DE ESTADO E PERSISTÊNCIA ---
+        function saveState() {
+            localStorage.setItem('completedModules', JSON.stringify(state.completedModules));
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            document.querySelectorAll('.module-button').forEach(btn => btn.classList.remove('active'));
+            if (state.currentModuleId) {
+                const currentButton = document.getElementById(`module-btn-${state.currentModuleId}`);
+                if (currentButton) currentButton.classList.add('active');
+            }
+        }
+        
+        function isModuleUnlocked(moduleId) {
+            if (moduleId === 1) return true;
+            // O Módulo 21 (Certificado) é desbloqueado se o Módulo 20 estiver completo
+            if (moduleId === 21) return state.completedModules.includes(20);
+            
+            return state.completedModules.includes(moduleId - 1);
+        }
+
+        // --- RENDERIZAÇÃO E NAVEGAÇÃO ---
+        function renderModuleList() {
+            const list1 = document.getElementById('module-list-1');
+            const list2 = document.getElementById('module-list-2');
+            const list3 = document.getElementById('module-list-3');
+            
+            list1.innerHTML = '';
+            list2.innerHTML = '';
+            list3.innerHTML = ''; 
+
+            courseData.modules.forEach(module => {
+                const isCompleted = state.completedModules.includes(module.id);
+                const isUnlocked = isModuleUnlocked(module.id) || isCompleted;
+                
+                const button = document.createElement('button');
+                button.id = `module-btn-${module.id}`;
+                button.classList.add('module-button');
+
+                if (!isUnlocked && !isCompleted) {
+                    button.classList.add('locked');
+                    button.textContent = `🔒 Módulo ${module.id}: ${module.title} (Bloqueado)`;
+                    button.disabled = true;
+                } else {
+                    button.classList.remove('locked');
+                    button.disabled = false;
+                    
+                    if (isCompleted) {
+                        button.classList.add('completed');
+                        button.textContent = `✅ Módulo ${module.id}: ${module.title} (Concluído)`;
+                    } else {
+                        button.classList.remove('completed');
+                        button.textContent = `📚 Módulo ${module.id}: ${module.title}`;
+                    }
+                    
+                    button.onclick = () => {
+                        if (module.id === 21) {
+                            viewCertificate();
+                        } else {
+                            viewLesson(module.id);
+                        }
+                    };
+                }
+
+                // Distribuição nos blocos da Sidebar
+                if (module.id >= 1 && module.id <= 7) {
+                    list1.appendChild(button);
+                } else if (module.id >= 8 && module.id <= 14) {
+                    list2.appendChild(button);
+                } else if (module.id >= 15 && module.id <= 21) {
+                    list3.appendChild(button);
+                }
+            });
+        }
+
+        function viewLesson(moduleId) {
+            const module = courseData.modules.find(m => m.id === moduleId);
+            if (!module || !isModuleUnlocked(moduleId) && !state.completedModules.includes(moduleId)) {
+                alert('Módulo bloqueado. Você deve ser aprovada no quiz anterior.');
+                return;
+            }
+
+            state.currentModuleId = moduleId;
+            saveState();
+
+            document.getElementById('lesson-title-main').textContent = `Módulo ${module.id}: ${module.title}`;
+            document.getElementById('lesson-detail-view').innerHTML = `<div class="lesson-content">${module.lesson}</div>`;
+            
+            // Verifica se o módulo está completo para liberar o próximo módulo
+            if (state.completedModules.includes(moduleId)) {
+                document.getElementById('go-to-quiz-button').textContent = '✅ Módulo Concluído (Revisar Quiz)';
+            } else {
+                document.getElementById('go-to-quiz-button').textContent = 'Avançar para o Quiz de Avaliação >> (10 Perguntas - Mínimo: 70%)';
+            }
+            document.getElementById('go-to-quiz-button').onclick = () => viewQuiz(moduleId);
+
+            showPage('lesson-view');
+            renderModuleList();
+        }
+        
+        document.getElementById('review-lesson-button').onclick = () => {
+             if (state.currentModuleId) viewLesson(state.currentModuleId);
+        };
+
+        // --- FUNÇÕES DO QUIZ (MANTIDAS) ---
+        let currentQuizData = null;
+
+        function viewQuiz(moduleId) {
+            const module = courseData.modules.find(m => m.id === moduleId);
+            if (!module || module.id === 21) return;
+
+            currentQuizData = module.quiz;
+            document.getElementById('quiz-title-main').textContent = `Quiz de Avaliação: Módulo ${module.id} - ${module.title}`;
+            
+            const questionContainer = document.getElementById('question-container');
+            questionContainer.innerHTML = '';
+            document.getElementById('quiz-result').style.display = 'none';
+            document.getElementById('submit-quiz-button').style.display = 'inline-block';
+            document.getElementById('next-module-button').style.display = 'none';
+            document.getElementById('review-lesson-button').style.display = 'none';
+
+            currentQuizData.forEach((qData, index) => {
+                const qDiv = document.createElement('div');
+                qDiv.style.marginBottom = '25px';
+                qDiv.innerHTML = `<div class="quiz-question">${index + 1}. ${qData.q}</div>`;
+                
+                qData.a.forEach((option, optionIndex) => {
+                    const optionLabel = document.createElement('label');
+                    optionLabel.classList.add('quiz-option');
+                    optionLabel.innerHTML = `
+                        <input type="radio" name="q${index}" value="${optionIndex}">
+                        ${option}
+                    `;
+                    qDiv.appendChild(optionLabel);
+                });
+                questionContainer.appendChild(qDiv);
+            });
+
+            showPage('quiz-view');
+        }
+
+        function calculateScore() {
+            let correctCount = 0;
+            const totalQuestions = currentQuizData.length;
+
+            currentQuizData.forEach((qData, index) => {
+                const selectedOption = document.querySelector(`input[name="q${index}"]:checked`);
+                if (selectedOption && parseInt(selectedOption.value) === qData.correct) {
+                    correctCount++;
+                }
+            });
+
+            const scorePercentage = (correctCount / totalQuestions) * 100;
+            return { correctCount, totalQuestions, scorePercentage };
+        }
+
+        document.getElementById('submit-quiz-button').onclick = () => {
+            const { correctCount, totalQuestions, scorePercentage } = calculateScore();
+            const quizResultElement = document.getElementById('quiz-result');
+            const submitButton = document.getElementById('submit-quiz-button');
+            const nextButton = document.getElementById('next-module-button');
+            const reviewButton = document.getElementById('review-lesson-button');
+            const currentModuleId = state.currentModuleId;
+            const nextModuleId = currentModuleId + 1;
+            
+            // Desabilita os inputs para evitar alterações após a submissão
+            document.querySelectorAll('#question-container input[type="radio"]').forEach(input => input.disabled = true);
+            submitButton.style.display = 'none';
+            
+            const requiredScore = Math.ceil(totalQuestions * (PASS_SCORE_PERCENTAGE / 100)); // 7/10
+
+            let resultHTML = `<p>Você acertou **${correctCount} de ${totalQuestions}** questões.</p>`;
+            resultHTML += `<p>Sua pontuação é: **${scorePercentage.toFixed(0)}%** (Você precisa de ${requiredScore} acertos).</p>`;
+
+            if (scorePercentage >= PASS_SCORE_PERCENTAGE) {
+                quizResultElement.classList.add('result-pass');
+                quizResultElement.classList.remove('result-fail');
+                resultHTML += `<h2>🎉 APROVADA!</h2>`;
+                
+                if (!state.completedModules.includes(currentModuleId)) {
+                    state.completedModules.push(currentModuleId);
+                    state.completedModules.sort((a, b) => a - b);
+                    saveState();
+                }
+                
+                // Configura o botão de avançar para o próximo módulo/certificado
+                if (nextModuleId <= courseData.modules.length) {
+                    nextButton.style.display = 'inline-block';
+                    if (nextModuleId === 21) {
+                        nextButton.onclick = () => viewCertificate();
+                        nextButton.textContent = `Avançar para o Certificado 🏆`;
+                    } else {
+                        nextButton.onclick = () => viewLesson(nextModuleId);
+                        nextButton.textContent = `Avançar para o Módulo ${nextModuleId} >>`;
+                    }
+                } else {
+                    nextButton.style.display = 'none';
+                    resultHTML += `<p>Parabéns! Você completou todo o curso. Prossiga para o Módulo 21.</p>`;
+                }
+
+                reviewButton.style.display = 'none';
+
+            } else {
+                quizResultElement.classList.add('result-fail');
+                quizResultElement.classList.remove('result-pass');
+                resultHTML += `<h2>❌ REPROVADA.</h2>`;
+                resultHTML += `<p>Pontuação mínima exigida: ${PASS_SCORE_PERCENTAGE}% (${requiredScore}/${totalQuestions} acertos). Por favor, revise o módulo e tente novamente.</p>`;
+                
+                reviewButton.style.display = 'inline-block';
+                nextButton.style.display = 'none';
+
+            }
+
+            quizResultElement.innerHTML = resultHTML;
+            quizResultElement.style.display = 'block';
+            renderModuleList(); // Atualiza o status de desbloqueio
+        };
+
+        // --- FUNÇÕES DO CERTIFICADO ---
+
+        function generateCertificateHTML() {
+            const completionDate = new Date().toLocaleDateString('pt-BR');
+            const certificateID = 'CYB-DOJO-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+            const totalModules = courseData.modules.length - 1; // 20 Módulos de Aula
+
+            return `
+                <div id="certificate-container">
+                    <h2>CERTIFICADO DE CONCLUSÃO</h2>
+                    <p>Conferimos este certificado a:</p>
+                    <h1>${state.studentName.toUpperCase()}</h1>
+                    <p>Por ter concluído com sucesso o curso avançado:</p>
+                    <p style="font-size: 1.5em; font-weight: bold; color: var(--color-primary);">"CYBER DOJO: Cibersegurança Aprofundada"</p>
+                    <p>Demonstrando proficiência e aprovação nos **${totalModules} Módulos** de Estudo com um total de **200 horas/aula**.</p>
+
+                    <div id="certificate-signature">
+                        <div>
+                            <p style="margin-bottom: 5px;">______________________________</p>
+                            <p>Assinatura do Instrutor Principal</p>
+                        </div>
+                        <div>
+                            <p style="margin-bottom: 5px;">Padre Paraíso, ${completionDate}</p>
+                            <p>Local e Data de Emissão</p>
+                        </div>
+                    </div>
+                    <div id="certificate-code">
+                        ID de Validação: **${certificateID}**
+                    </div>
+                    <button class="main-button" onclick="window.print()" style="margin-top: 40px; background-color: #f0f0f0; color: var(--color-bg-dark); border: 2px solid var(--color-bg-dark);">Imprimir Certificado (PDF)</button>
+                </div>
+            `;
+        }
+        
+        function viewCertificate() {
+            state.currentModuleId = 21;
+            showPage('certificate-view');
+            
+            const certContent = document.getElementById('certificate-content');
+            const totalRequiredModules = courseData.modules.length - 1; // 20 módulos de aula
+            
+            if (state.completedModules.length >= totalRequiredModules) {
+                // Todos os módulos estão completos - Exibe o certificado
+                certContent.innerHTML = generateCertificateHTML();
+            } else {
+                // Módulos faltando - Exibe a mensagem de bloqueio
+                certContent.innerHTML = `
+                    <div class="centered-info">
+                        <h2>🔒 Certificado Bloqueado</h2>
+                        <p>Você precisa completar todos os **${totalRequiredModules} módulos** (do Módulo 1 ao Módulo 20) para gerar seu certificado de conclusão.</p>
+                        <p style="font-weight: bold;">Módulos Concluídos Atualmente: **${state.completedModules.length} / ${totalRequiredModules}**</p>
+                        <p>Continue o seu estudo! Você está quase lá.</p>
+                    </div>
+                `;
+            }
+
+            renderModuleList();
+        }
+
+        // --- INICIALIZAÇÃO ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Verifica se o nome da aluna foi definido. Se não, pede o nome.
+            if (state.studentName === "Nossa Aluna") {
+                const name = prompt("🎉 Parabéns pela conclusão de seu curso! Qual o nome completo da aluna para o Certificado?");
+                if (name && name.trim() !== "") {
+                    state.studentName = name.trim();
+                } else {
+                    state.studentName = "ALUNA DE DESTAQUE"; // Nome padrão caso cancele
+                }
+            }
+            
+            renderModuleList();
+            
+            // Tenta carregar a última aula vista ou a home
+            let initialPageId = 'page-course-home';
+            if (state.currentModuleId) {
+                const module = courseData.modules.find(m => m.id === state.currentModuleId);
+                if (module && isModuleUnlocked(state.currentModuleId)) {
+                    if (state.currentModuleId === 21) {
+                        viewCertificate();
+                    } else {
+                        viewLesson(state.currentModuleId);
+                    }
+                    initialPageId = state.currentModuleId === 21 ? 'certificate-view' : 'lesson-view';
+                }
+            }
+            showPage(initialPageId);
+        });
+    </script>
+</body>
+</html>
